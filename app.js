@@ -34,6 +34,22 @@ function renderFinance(){
  const count=$("#ordersReceivedValue");if(count)count.textContent=String(state.orders.length);
  const fulfil=$("#fulfilmentValue");if(fulfil)fulfil.textContent=String(awaiting).padStart(2,"0");
  const chart=$("#chartTotal");if(chart)chart.textContent=money(periodTotal);
+ const buckets=Array(7).fill(0),labels=[];
+ if(range==="month"){
+  const days=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0).getDate();
+  const span=Math.ceil(days/7);
+  for(let n=0;n<7;n++)labels.push(String(Math.min(n*span+1,days)));
+  periodPaid.forEach(o=>{const day=new Date(o.createdAt).getDate();buckets[Math.min(6,Math.floor((day-1)/span))]+=o.amount});
+ }else{
+  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(x=>labels.push(x));
+  periodPaid.forEach(o=>{const d=new Date(o.createdAt);const index=(d.getDay()+6)%7;buckets[index]+=o.amount});
+ }
+ const max=Math.max(...buckets,1),points=buckets.map((v,n)=>({x:n*110,y:176-(v/max)*150}));
+ const path=points.map((p,n)=>(n?"L":"M")+p.x+" "+p.y).join(" ");
+ const line=$("#chartLine"),fill=$("#chartFillPath");if(line)line.setAttribute("d",path);if(fill)fill.setAttribute("d",path+" L660 190 L0 190Z");
+ const axis=$("#xAxis");if(axis)axis.innerHTML=labels.map(x=>"<span>"+x+"</span>").join("");
+ const yAxis=document.querySelector(".y-axis");if(yAxis)yAxis.innerHTML=[1,.75,.5,.25,0].map(v=>"<span>"+(max*v>=1000?(max*v/1000).toFixed(1)+"k":Math.round(max*v))+"</span>").join("");
+ const dot=document.querySelector(".sales-chart circle");if(dot){dot.setAttribute("cx",points[6].x);dot.setAttribute("cy",points[6].y)}
  const chartLabel=document.querySelector(".chart-summary .trend");if(chartLabel)chartLabel.textContent=range==="month"?"Paid this month":"Paid this week";
  const note=$("#revenueNote");if(note)note.textContent=paid.length+" paid order"+(paid.length===1?"":"s")+" in total · unpaid and cancelled orders are excluded";
 }
