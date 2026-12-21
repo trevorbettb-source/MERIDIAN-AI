@@ -37,3 +37,29 @@
 .pl-breakdown .panel-heading p{font-size:10px;color:#8b968e;margin:0}
 #plExpenseBreakdown td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:800px){.pl-cards{grid-template-columns:1fr}}
+
+/* MERIDIAN cinematic opening screen */
+.meridian-intro{position:fixed;inset:0;z-index:10000;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(22px,4vw,54px);overflow:hidden;background:#080e14;color:#edf4f5;isolation:isolate;opacity:1;transition:opacity .85s ease,visibility .85s ease}
+.meridian-intro:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 47%,#1b303d 0%,#101d28 27%,#080e14 68%);}
+.intro-grain{position:absolute;inset:0;z-index:-1;opacity:.11;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
+.intro-topline,.intro-bottomline{display:flex;align-items:center;justify-content:space-between;gap:18px;color:#8499a4;font:9px "DM Mono",monospace;letter-spacing:1.7px}
+.intro-centre{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;text-align:center;transform:translateY(-1.5vh)}
+.intro-orbit{position:relative;width:min(56vh,440px,78vw);aspect-ratio:1;margin-bottom:-25px;animation:introRise 1.3s cubic-bezier(.2,.75,.2,1) both}
+.intro-network{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px #9dc5d722)}
+.orbit-ring{transform-origin:260px 260px;animation:orbitTurn 32s linear infinite}
+.intro-pulse{transform-origin:260px 260px;animation:introPulse 2.8s ease-in-out infinite}
+.intro-coordinate{position:absolute;color:#839ca8;font:8px "DM Mono",monospace;letter-spacing:1.3px;white-space:nowrap}
+.coordinate-one{left:0;top:39%}.coordinate-two{right:-2%;bottom:32%}
+.intro-wordmark{position:relative;font:500 clamp(36px,7vw,76px) Manrope,sans-serif;letter-spacing:.19em;padding-left:.19em;line-height:1.05;animation:introRise 1.2s .15s cubic-bezier(.2,.75,.2,1) both}
+.intro-wordmark span{color:#a8c8d5}
+.intro-tagline{margin-top:19px;color:#9aadb6;font:9px "DM Mono",monospace;letter-spacing:3.2px;animation:introRise 1.2s .3s both}
+.intro-loading{display:flex;align-items:center;gap:4px;height:12px}
+.intro-loading i{display:block;width:2px;height:5px;background:#9dbdca;animation:loadingSignal 1s ease-in-out infinite}
+.intro-loading i:nth-child(2){animation-delay:.12s}.intro-loading i:nth-child(3){animation-delay:.24s}.intro-loading i:nth-child(4){animation-delay:.36s}.intro-loading i:nth-child(5){animation-delay:.48s}
+.meridian-intro.is-exiting{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes orbitTurn{to{transform:rotate(360deg)}}
+@keyframes introPulse{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
+@keyframes loadingSignal{0%,100%{height:4px;opacity:.35}50%{height:12px;opacity:1}}
+@keyframes introRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.intro-topline,.intro-bottomline{font-size:7px;letter-spacing:1px}.intro-topline span:last-child,.intro-bottomline span:first-child{display:none}.intro-orbit{width:min(52vh,86vw);margin-bottom:-12px}.intro-wordmark{font-size:clamp(29px,8vw,48px);letter-spacing:.13em;padding-left:.13em}.intro-tagline{font-size:7px;letter-spacing:2px}.coordinate-one{left:-3%}.coordinate-two{right:-3%}}
+@media(prefers-reduced-motion:reduce){.meridian-intro,.intro-orbit,.intro-wordmark,.intro-tagline,.orbit-ring,.intro-pulse,.intro-loading i{animation:none!important;transition:none!important}}
