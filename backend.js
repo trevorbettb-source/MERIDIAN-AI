@@ -24,6 +24,7 @@
     await loadProducts();
     await loadOrders();
     await loadCustomers();
+    await loadExpenses();
   }
   async function loadProducts(){
     const b=window.meridian.business; if(!b) return;
@@ -43,6 +44,12 @@
     (orders||[]).forEach(o=>{if(!o.customer_id)return;const item=totals[o.customer_id]||(totals[o.customer_id]={orders:0,spent:0});item.orders++;item.spent+=Number(o.total||0);});
     const result=(customers||[]).map(c=>({...c,order_count:totals[c.id]?.orders||0,total_spent:totals[c.id]?.spent||0}));
     document.dispatchEvent(new CustomEvent("meridian:customers-loaded",{detail:result}));
+  }
+  async function loadExpenses(){
+    const b=window.meridian.business; if(!b) return;
+    const {data,error}=await client.from("expenses").select("id,description,category,amount,expense_date,vendor,payment_method,notes,created_at").eq("business_id",b.id).order("expense_date",{ascending:false}).order("created_at",{ascending:false});
+    if(error){console.error(error);document.dispatchEvent(new CustomEvent("meridian:expenses-error",{detail:error.message}));return;}
+    document.dispatchEvent(new CustomEvent("meridian:expenses-loaded",{detail:data||[]}));
   }
   async function loadOrders(){
     const b=window.meridian.business; if(!b) return;
