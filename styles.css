@@ -4,3 +4,14 @@
 .password-input-wrap{position:relative;display:flex;align-items:center}.password-input-wrap input{padding-right:62px!important}.password-toggle{position:absolute;right:8px;border:0;background:transparent;color:#5f8064;font:600 10px "DM Sans";padding:7px 6px;cursor:pointer}.password-toggle:focus-visible{outline:2px solid #82a686;outline-offset:2px;border-radius:4px}
 
 .customer-profile-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #edf0ec}.customer-profile-actions .primary-button{padding:8px 11px;font-size:10px}.customer-delete-button{border:1px solid #eadbd8;background:#fff;color:#a45b50;border-radius:6px;padding:8px 11px;font-size:10px}.customer-delete-note{flex:1;min-width:180px;margin:0;color:#879389;font-size:9px;line-height:1.5}.customer-delete-warning{font-size:12px;line-height:1.6;color:#66756a;margin:0;padding:4px 0 10px}
+
+/* Finance */
+.finance-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:15px}
+.finance-cards .metric-card{min-height:126px}
+.finance-cards .metric-value{font-size:clamp(18px,2vw,25px)}
+.finance-panel{padding:18px;overflow:hidden}
+.finance-live{font:8px "DM Mono";letter-spacing:.7px;color:#6f9874;background:#edf4ed;border-radius:20px;padding:7px 9px;white-space:nowrap}
+.finance-note{font-size:9px;line-height:1.6;color:#929d94;margin:14px 0 0}
+#financeTable td{white-space:nowrap}
+#financeTable .table-action{white-space:nowrap}
+@media(max-width:800px){.finance-cards{grid-template-columns:1fr}}
