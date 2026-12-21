@@ -22,3 +22,18 @@
 #expensesTable td{white-space:nowrap}
 #expensesTable td:first-child{white-space:normal;min-width:170px}
 @media(max-width:800px){.expense-summary-cards{grid-template-columns:1fr}}
+
+
+/* Profit and loss report */
+.profit-loss-panel{margin-bottom:15px}
+.pl-period-caption{font:9px "DM Mono";letter-spacing:.8px;color:#849188;margin:4px 0 12px}
+.pl-period-caption strong{color:#4f7659;font-weight:500}
+.pl-cards{margin:0 0 14px}
+.pl-cards .metric-card{min-height:112px}
+.pl-cards .metric-card:last-child .metric-value{color:#477b56}
+.pl-breakdown{border-top:1px solid #edf0eb;padding-top:14px}
+.pl-breakdown .panel-heading{margin-bottom:8px}
+.pl-breakdown h3{font-size:13px;margin:0 0 3px}
+.pl-breakdown .panel-heading p{font-size:10px;color:#8b968e;margin:0}
+#plExpenseBreakdown td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:800px){.pl-cards{grid-template-columns:1fr}}
