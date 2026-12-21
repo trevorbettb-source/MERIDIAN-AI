@@ -25,14 +25,17 @@ function renderFinance(){
  const paid=state.orders.filter(o=>o.paymentStatus==="paid"&&o.status!=="cancelled");
  const total=paid.reduce((sum,o)=>sum+o.amount,0);
  const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
- const weekPaid=paid.filter(o=>new Date(o.createdAt)>=weekStart);
- const weekTotal=weekPaid.reduce((sum,o)=>sum+o.amount,0);
+ const monthStart=new Date();monthStart.setHours(0,0,0,0);monthStart.setDate(1);
+ const range=$("#salesRange")?.value||"week";
+ const periodPaid=paid.filter(o=>new Date(o.createdAt)>=(range==="month"?monthStart:weekStart));
+ const periodTotal=periodPaid.reduce((sum,o)=>sum+o.amount,0);
  const awaiting=state.orders.filter(o=>["processing","ready_to_ship","shipped"].includes(o.status)).length;
  const gross=$("#grossSalesValue");if(gross)gross.textContent=money(total);
  const count=$("#ordersReceivedValue");if(count)count.textContent=String(state.orders.length);
  const fulfil=$("#fulfilmentValue");if(fulfil)fulfil.textContent=String(awaiting).padStart(2,"0");
- const chart=$("#chartTotal");if(chart)chart.textContent=money(weekTotal);
- const note=$("#revenueNote");if(note)note.textContent=paid.length+" paid order"+(paid.length===1?"":"s")+" · excludes unpaid and cancelled orders";
+ const chart=$("#chartTotal");if(chart)chart.textContent=money(periodTotal);
+ const chartLabel=document.querySelector(".chart-summary .trend");if(chartLabel)chartLabel.textContent=range==="month"?"Paid this month":"Paid this week";
+ const note=$("#revenueNote");if(note)note.textContent=paid.length+" paid order"+(paid.length===1?"":"s")+" in total · unpaid and cancelled orders are excluded";
 }
 function renderRecent(){ $("#recentOrders").innerHTML=state.orders.slice(0,4).map(o=>`<tr><td class="order-id">${escapeHtml(o.id)}</td><td><span class="customer-cell"><i class="mini-avatar">${escapeHtml(o.initials)}</i>${escapeHtml(o.name)}</span></td><td>${escapeHtml(o.date)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.status)}">${escapeHtml(statusLabel(o.status))}</span></td></tr>`).join("")||'<tr><td colspan="5">No orders yet.</td></tr>'}
 function renderOrders(){const q=($("#orderSearch")?.value||"").toLowerCase(),filter=$("#orderFilter")?.value||"all";const rows=state.orders.filter(o=>(filter==="all"||statusLabel(o.status)===filter)&&[o.id,o.name,o.item].join(" ").toLowerCase().includes(q));$("#ordersTable").innerHTML=rows.map(o=>`<tr><td class="order-id">${escapeHtml(o.id)}</td><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.item)}</td><td>${escapeHtml(o.date)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.status)}">${escapeHtml(statusLabel(o.status))}</span></td><td><button class="table-action" data-order="${o.dbId}">Update ↗</button></td></tr>`).join("")||'<tr><td colspan="7">No live orders yet.</td></tr>'}
@@ -46,7 +49,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 $("#conversationSearch").addEventListener("input",renderConversations);
 $("#orderSearch").addEventListener("input",renderOrders);$("#orderFilter").addEventListener("change",renderOrders);
 document.addEventListener("meridian:products-loaded",event=>{state.products=(event.detail||[]).map((p,i)=>({id:p.id,name:p.name,variant:p.variant||p.description||"Standard",price:Number(p.price),stock:Number(p.stock_quantity),sku:p.sku,tone:i%6,kind:"shirt"}));renderProducts()});
-function mapLiveOrder(o){const customer=o.customers?.full_name||"Customer";const items=o.order_items||[];return {dbId:o.id,id:o.order_number,name:customer,paymentStatus:o.payment_status||"unpaid",initials:customer.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),item:items.map(x=>x.product_name+(x.variant?" · "+x.variant:"")+(x.quantity>1?" × "+x.quantity:"")).join(", ")||"Order",date:new Date(o.created_at).toLocaleString("en-KE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),amount:Number(o.total),status:o.status};}
+function mapLiveOrder(o){const customer=o.customers?.full_name||"Customer";const items=o.order_items||[];return {dbId:o.id,id:o.order_number,name:customer,paymentStatus:o.payment_status||"unpaid",createdAt:o.created_at,initials:customer.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),item:items.map(x=>x.product_name+(x.variant?" · "+x.variant:"")+(x.quantity>1?" × "+x.quantity:"")).join(", ")||"Order",date:new Date(o.created_at).toLocaleString("en-KE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),amount:Number(o.total),status:o.status};}
 document.addEventListener("meridian:orders-loaded",event=>{state.orders=(event.detail||[]).map(mapLiveOrder);renderOrders();renderRecent();renderFinance()});
 document.addEventListener("meridian:orders-error",event=>toast("Could not load orders: "+event.detail));
 $("#customerSearch").addEventListener("input",renderCustomers);
@@ -128,5 +131,5 @@ function addChat(text,who){const row=document.createElement("div");row.className
 $("#chatForm").addEventListener("submit",e=>{e.preventDefault();const q=$("#chatInput").value.trim();if(!q)return;$(".suggestions")?.remove();addChat(q,"user");$("#chatInput").value="";setTimeout(()=>addChat(assistantReply(q),"assistant"),350)});
 $(".suggestions").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#chatInput").value=b.textContent;$("#chatForm").requestSubmit()});
 $("#resetChat").addEventListener("click",()=>{$("#chatMessages").innerHTML='<div class="chat-date">TODAY · SAMPLE SESSION</div><div class="chat-row assistant-row"><div class="chat-bubble assistant-bubble">Hello! I\'m the MERIDIAN assistant preview. I can help answer product questions, check sample stock and prepare an order. Try asking me something about Studio Nia\'s products.</div></div><div class="suggestions"><button>Do you have the linen co-ord in stock?</button><button>What are your delivery options?</button><button>Help me place an order</button></div>';$(".suggestions").addEventListener("click",e=>{const b=e.target.closest("button");if(b){$("#chatInput").value=b.textContent;$("#chatForm").requestSubmit()}})});
-$("#salesRange").addEventListener("change",e=>{const month=e.target.value==="month";$("#chartTotal").textContent=month?"KES 312,840":"KES 84,250";$("#xAxis").innerHTML=(month?["01 Dec","05 Dec","10 Dec","15 Dec","20 Dec","25 Dec","Today"]:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]).map(x=>"<span>"+x+"</span>").join("");$("#chartLine").setAttribute("d",month?"M0 155 C50 135 70 150 110 118 S170 124 220 89 S280 110 330 70 S390 85 440 50 S500 68 550 29 S620 42 660 12":"M0 144 C45 130 55 145 95 112 S155 118 190 95 S250 118 285 77 S350 100 380 69 S440 80 475 55 S540 68 570 38 S625 52 660 18");$("#chartFillPath").setAttribute("d",$("#chartLine").getAttribute("d")+" L660 190 L0 190Z")});
+$("#salesRange").addEventListener("change",renderFinance);
 renderRecent();renderOrders();renderActivity();renderProducts();renderCustomers();renderConversations();
