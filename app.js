@@ -26,18 +26,48 @@ function renderFinance(){
  const paid=active.filter(o=>o.paymentStatus==="paid");
  const outstanding=active.filter(o=>["unpaid","pending"].includes(o.paymentStatus));
  const collected=paid.reduce((sum,o)=>sum+o.amount,0), owed=outstanding.reduce((sum,o)=>sum+o.amount,0), orderValue=active.reduce((sum,o)=>sum+o.amount,0);
- const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
- const weekTotal=paid.filter(o=>new Date(o.createdAt)>=weekStart).reduce((sum,o)=>sum+o.amount,0);
+ const range=$("#salesRange")?.value||"week", now=new Date();
+ const weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+ let buckets=[],labels=[],periodStart,periodEnd,periodLabel;
+ if(range==="month"){
+  periodStart=new Date(now.getFullYear(),now.getMonth(),1);periodEnd=new Date(now.getFullYear(),now.getMonth()+1,1);
+  const days=Math.ceil((periodEnd-periodStart)/86400000);
+  for(let i=0;i<7;i++){
+   const from=new Date(periodStart);from.setDate(1+Math.floor(i*days/7));
+   const to=new Date(periodStart);to.setDate(1+Math.floor((i+1)*days/7));
+   buckets.push(paid.filter(o=>{const d=new Date(o.createdAt);return d>=from&&d<to}).reduce((s,o)=>s+o.amount,0));
+   labels.push(from.toLocaleDateString("en-KE",{day:"numeric",month:"short"}));
+  }
+  periodLabel="Paid this month";
+ }else{
+  periodStart=weekStart;periodEnd=new Date(weekStart);periodEnd.setDate(periodEnd.getDate()+7);
+  for(let i=0;i<7;i++){
+   const from=new Date(weekStart);from.setDate(from.getDate()+i);
+   const to=new Date(from);to.setDate(to.getDate()+1);
+   buckets.push(paid.filter(o=>{const d=new Date(o.createdAt);return d>=from&&d<to}).reduce((s,o)=>s+o.amount,0));
+   labels.push(from.toLocaleDateString("en-KE",{weekday:"short"}));
+  }
+  periodLabel="Paid this week";
+ }
+ const periodTotal=buckets.reduce((s,v)=>s+v,0);
  const gross=$("#grossSalesValue");if(gross)gross.textContent=money(collected);
  const count=$("#ordersReceivedValue");if(count)count.textContent=String(state.orders.length);
  const fulfil=$("#fulfilmentValue");if(fulfil)fulfil.textContent=String(active.filter(o=>["processing","ready_to_ship","shipped"].includes(o.status)).length).padStart(2,"0");
- const chart=$("#chartTotal");if(chart)chart.textContent=money(weekTotal);
+ const chart=$("#chartTotal");if(chart)chart.textContent=money(periodTotal);
+ const summaryLabel=$(".chart-summary .trend");if(summaryLabel)summaryLabel.textContent=periodLabel;
  const note=$("#revenueNote");if(note)note.textContent=paid.length+" paid order"+(paid.length===1?"":"s")+" · excludes unpaid and cancelled orders";
  if($("#financeCollected"))$("#financeCollected").textContent=money(collected);
  if($("#financeOutstanding"))$("#financeOutstanding").textContent=money(owed);
  if($("#financeOrderValue"))$("#financeOrderValue").textContent=money(orderValue);
  if($("#financeOrderCount"))$("#financeOrderCount").textContent=active.length+" active order"+(active.length===1?"":"s");
  if($("#financeTable"))$("#financeTable").innerHTML=state.orders.length?state.orders.map(o=>'<tr><td class="order-id">'+escapeHtml(o.id)+'</td><td>'+escapeHtml(o.name)+'</td><td>'+escapeHtml(o.date)+'</td><td>'+money(o.amount)+'</td><td><span class="status '+escapeHtml(o.paymentStatus.replaceAll("_","-"))+'">'+escapeHtml(({unpaid:"Unpaid",pending:"Pending",paid:"Paid",partially_refunded:"Partially refunded",refunded:"Refunded",failed:"Failed"})[o.paymentStatus]||o.paymentStatus)+'</span></td><td>'+(o.status!=="cancelled"&&o.paymentStatus!=="paid"&&!["refunded","partially_refunded"].includes(o.paymentStatus)?'<button class="table-action" data-mark-paid="'+o.dbId+'">Mark received</button>':o.status==="cancelled"?"—":"")+'</td></tr>').join(""):'<tr><td colspan="6">No orders yet. Create an order to start tracking payments.</td></tr>';
+ const max=Math.max(1,...buckets),step=Math.pow(10,Math.floor(Math.log10(max))),axisMax=Math.ceil(max/(step/2))*(step/2);
+ const points=buckets.map((v,i)=>({x:i*110,y:180-(v/axisMax)*160}));
+ const linePath=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
+ const line=$("#chartLine"),fill=$("#chartFillPath");if(line)line.setAttribute("d",linePath);if(fill)fill.setAttribute("d",linePath+" L660 190 L0 190Z");
+ const dot=$(".sales-chart circle");if(dot){const p=points[points.length-1];dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y)}
+ const axis=$("#xAxis");if(axis)axis.innerHTML=labels.map(label=>"<span>"+label+"</span>").join("");
+ const yAxis=$(".y-axis");if(yAxis)yAxis.innerHTML=[axisMax,axisMax*.75,axisMax*.5,axisMax*.25,0].map(v=>"<span>"+(v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":Math.round(v))+"</span>").join("");
 }
 function renderRecent(){ $("#recentOrders").innerHTML=state.orders.slice(0,4).map(o=>`<tr><td class="order-id">${escapeHtml(o.id)}</td><td><span class="customer-cell"><i class="mini-avatar">${escapeHtml(o.initials)}</i>${escapeHtml(o.name)}</span></td><td>${escapeHtml(o.date)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.status)}">${escapeHtml(statusLabel(o.status))}</span></td></tr>`).join("")||'<tr><td colspan="5">No orders yet.</td></tr>'}
 function renderOrders(){const q=($("#orderSearch")?.value||"").toLowerCase(),filter=$("#orderFilter")?.value||"all";const rows=state.orders.filter(o=>(filter==="all"||statusLabel(o.status)===filter)&&[o.id,o.name,o.item].join(" ").toLowerCase().includes(q));$("#ordersTable").innerHTML=rows.map(o=>`<tr><td class="order-id">${escapeHtml(o.id)}</td><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.item)}</td><td>${escapeHtml(o.date)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.status)}">${escapeHtml(statusLabel(o.status))}</span></td><td><button class="table-action" data-order="${o.dbId}">Update ↗</button></td></tr>`).join("")||'<tr><td colspan="7">No live orders yet.</td></tr>'}
