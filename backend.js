@@ -47,7 +47,7 @@
   async function loadOrders(){
     const b=window.meridian.business; if(!b) return;
     const {data,error}=await client.from("orders")
-      .select("id,order_number,status,total,created_at,customers!orders_business_id_customer_id_fkey(full_name),order_items!order_items_business_id_order_id_fkey(product_name,variant,quantity)")
+      .select("id,order_number,status,payment_status,total,created_at,customers!orders_business_id_customer_id_fkey(full_name),order_items!order_items_business_id_order_id_fkey(product_name,variant,quantity)")
       .eq("business_id",b.id).order("created_at",{ascending:false});
     if(error){console.error(error);document.dispatchEvent(new CustomEvent("meridian:orders-error",{detail:error.message}));return;}
     window.meridian.orders=data||[];
