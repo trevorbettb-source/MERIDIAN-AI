@@ -54,9 +54,41 @@ async function showCustomerHistory(customer){
   const summary='<div class="customer-history-summary"><div><span>ORDERS</span><strong>'+history.length+'</strong></div><div><span>TOTAL SPENT</span><strong>'+money(total)+'</strong></div></div>';
   const contact='<div class="customer-history-contact"><div><span>PHONE</span><strong>'+escapeHtml(customer.phone||"Not provided")+'</strong></div><div><span>EMAIL</span><strong>'+escapeHtml(customer.email||"Not provided")+'</strong></div><div><span>NOTES</span><strong>'+escapeHtml(customer.notes||"No notes")+'</strong></div></div>';
   const rows=history.map(o=>'<div class="customer-history-row"><div><strong>'+escapeHtml(o.order_number||"Order")+'</strong><small>'+new Date(o.created_at).toLocaleString("en-KE",{day:"numeric",month:"short",year:"numeric"})+'</small></div><div class="customer-history-right"><strong>'+money(o.total)+'</strong><span class="status '+statusClass(o.status)+'">'+escapeHtml(statusLabel(o.status))+'</span></div></div>').join("");
-  $("#modalFields").innerHTML=summary+contact+'<h3 class="customer-history-title">Order history</h3>'+(rows?'<div class="customer-history-list">'+rows+'</div>':'<p class="customer-history-empty">No orders have been placed by this customer yet.</p>');
+  const actions='<div class="customer-profile-actions"><button type="button" class="primary-button" data-customer-edit="'+customer.id+'">Edit details</button>'+(history.length?'<p class="customer-delete-note">This profile has order history, so it cannot be deleted. Past orders are protected.</p>':'<button type="button" class="customer-delete-button" data-customer-delete="'+customer.id+'">Delete profile</button>')+'</div>';
+  $("#modalFields").innerHTML=summary+contact+actions+'<h3 class="customer-history-title">Order history</h3>'+(rows?'<div class="customer-history-list">'+rows+'</div>':'<p class="customer-history-empty">No orders have been placed by this customer yet.</p>');
  }catch(err){$("#modalFields").innerHTML='<p class="customer-history-empty">Could not load order history: '+escapeHtml(err.message||"Please try again.")+'</p>';}
 }
+$("#modalFields").addEventListener("click",e=>{
+ const edit=e.target.closest("[data-customer-edit]");
+ const remove=e.target.closest("[data-customer-delete]");
+ const customerId=edit?.dataset.customerEdit||remove?.dataset.customerDelete;
+ if(!customerId)return;
+ const customer=state.customers.find(c=>c.id===customerId);
+ if(!customer)return;
+ if(edit){
+  openModal("Edit customer",'<div class="form-field"><label>Full name</label><input name="name" required maxlength="160" value="'+escapeHtml(customer.name)+'"></div><div class="form-field"><label>Phone number</label><input name="phone" type="tel" maxlength="40" value="'+escapeHtml(customer.phone)+'"></div><div class="form-field"><label>Email address</label><input name="email" type="email" maxlength="254" value="'+escapeHtml(customer.email)+'"></div><div class="form-field"><label>Notes</label><input name="notes" maxlength="1000" value="'+escapeHtml(customer.notes)+'"></div>',async data=>{
+   const business=window.meridian?.business,client=window.meridian?.client;
+   if(!business||!client)throw new Error("Your workspace is not connected.");
+   const record={full_name:data.get("name").trim(),phone:data.get("phone").trim()||null,email:data.get("email").trim()||null,notes:data.get("notes").trim()||null};
+   const {error}=await client.from("customers").update(record).eq("id",customer.id).eq("business_id",business.id);
+   if(error)throw error;
+   await refreshLiveCustomers();
+   toast("Customer details updated.");
+  });
+  return;
+ }
+ openModal("Delete customer",'<p class="customer-delete-warning">Delete '+escapeHtml(customer.name)+'? This action cannot be undone. Only profiles without orders can be deleted.</p>',async()=>{
+  const business=window.meridian?.business,client=window.meridian?.client;
+  if(!business||!client)throw new Error("Your workspace is not connected.");
+  const {count,error:countError}=await client.from("orders").select("id",{count:"exact",head:true}).eq("business_id",business.id).eq("customer_id",customer.id);
+  if(countError)throw countError;
+  if(count>0)throw new Error("This customer now has order history and cannot be deleted.");
+  const {error}=await client.from("customers").delete().eq("id",customer.id).eq("business_id",business.id);
+  if(error)throw error;
+  await refreshLiveCustomers();
+  toast("Customer profile deleted.");
+ });
+});
 $("#customerGrid").addEventListener("click",e=>{const card=e.target.closest("[data-customer]");if(!card)return;const customer=state.customers.find(c=>c.id===card.dataset.customer);if(customer)showCustomerHistory(customer)});
 $("#customerGrid").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const card=e.target.closest("[data-customer]");if(!card)return;e.preventDefault();const customer=state.customers.find(c=>c.id===card.dataset.customer);if(customer)showCustomerHistory(customer)});
 document.addEventListener("meridian:customers-loaded",event=>{state.customers=(event.detail||[]).map(c=>({id:c.id,name:c.full_name,initials:c.full_name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),phone:c.phone||"",email:c.email||"",notes:c.notes||"",orders:Number(c.order_count||0),spent:Number(c.total_spent||0)}));renderCustomers()});
