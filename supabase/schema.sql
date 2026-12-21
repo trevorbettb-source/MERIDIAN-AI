@@ -137,7 +137,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
   select exists (
     select 1 from public.business_members
     where business_id = target_business_id and user_id = auth.uid()
@@ -190,7 +190,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare new_business_id uuid;
 begin
   if auth.uid() is null then
