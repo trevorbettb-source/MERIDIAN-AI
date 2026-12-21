@@ -91,6 +91,17 @@
 
   <div class="modal-backdrop" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-heading"><div><span class="eyebrow">WORKSPACE ACTION</span><h2 id="modalTitle">Create an order</h2></div><button class="modal-close" id="modalClose" aria-label="Close">×</button></div><form id="modalForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" class="outline-button" id="modalCancel">Cancel</button><button type="submit" class="primary-button">Save changes</button></div></form></div></div>
   <div class="toast" id="toast" role="status"></div>
+  <script>
+    (() => {
+      const intro = document.getElementById("meridianIntro");
+      if (!intro) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.setTimeout(() => {
+        intro.classList.add("is-exiting");
+        window.setTimeout(() => intro.remove(), reduced ? 80 : 900);
+      }, reduced ? 700 : 2800);
+    })();
+  </script>
   <script>document.getElementById("togglePassword")?.addEventListener("click",function(){const field=document.getElementById("authPassword");const reveal=field.type==="password";field.type=reveal?"text":"password";this.textContent=reveal?"Hide":"Show";this.setAttribute("aria-label",reveal?"Hide password":"Show password");this.setAttribute("aria-pressed",String(reveal));});</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend.js"></script>
