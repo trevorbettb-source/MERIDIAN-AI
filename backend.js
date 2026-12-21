@@ -22,6 +22,7 @@
     const status=document.querySelector(".status-demo"); if(status) status.textContent="LIVE";
     const conn=document.querySelector(".connection-card p"); if(conn) conn.textContent="Your business workspace is connected to Supabase.";
     await loadProducts();
+    await loadOrders();
   }
   async function loadProducts(){
     const b=window.meridian.business; if(!b) return;
@@ -30,6 +31,15 @@
     if(data && data.length){ window.meridian.products=data; }
     else { window.meridian.products=[]; }
     document.dispatchEvent(new CustomEvent("meridian:products-loaded",{detail:window.meridian.products}));
+  }
+  async function loadOrders(){
+    const b=window.meridian.business; if(!b) return;
+    const {data,error}=await client.from("orders")
+      .select("id,order_number,status,total,created_at,customers(full_name),order_items(product_name,variant,quantity)")
+      .eq("business_id",b.id).order("created_at",{ascending:false});
+    if(error){console.error(error);document.dispatchEvent(new CustomEvent("meridian:orders-error",{detail:error.message}));return;}
+    window.meridian.orders=data||[];
+    document.dispatchEvent(new CustomEvent("meridian:orders-loaded",{detail:window.meridian.orders}));
   }
   $("#authSwitch").addEventListener("click",()=>setMode(mode==="signin"?"signup":"signin"));
   $("#forgotPassword").addEventListener("click",async()=>{
