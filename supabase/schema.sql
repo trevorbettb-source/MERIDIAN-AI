@@ -43,7 +43,8 @@ create table if not exists public.products (
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (business_id, sku)
+  unique (business_id, sku),
+  unique (business_id, id)
 );
 
 create table if not exists public.customers (
@@ -54,13 +55,14 @@ create table if not exists public.customers (
   email text,
   notes text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (business_id, id)
 );
 
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
-  customer_id uuid references public.customers(id) on delete set null,
+  customer_id uuid,
   order_number text not null,
   status text not null default 'pending'
     check (status in ('pending','awaiting_payment','processing','ready_to_ship','shipped','delivered','cancelled')),
@@ -73,25 +75,29 @@ create table if not exists public.orders (
   customer_note text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (business_id, order_number)
+  unique (business_id, order_number),
+  unique (business_id, id),
+  foreign key (business_id, customer_id) references public.customers(business_id, id) on delete set null (customer_id)
 );
 
 create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
   order_id uuid not null references public.orders(id) on delete cascade,
-  product_id uuid references public.products(id) on delete set null,
+  product_id uuid,
   product_name text not null,
   variant text,
   quantity integer not null check (quantity > 0),
   unit_price numeric(12,2) not null check (unit_price >= 0),
-  line_total numeric(12,2) generated always as (quantity * unit_price) stored
+  line_total numeric(12,2) generated always as (quantity * unit_price) stored,
+  foreign key (business_id, order_id) references public.orders(business_id, id) on delete cascade,
+  foreign key (business_id, product_id) references public.products(business_id, id) on delete set null (product_id)
 );
 
 create table if not exists public.conversations (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
-  customer_id uuid references public.customers(id) on delete set null,
+  customer_id uuid,
   channel text not null default 'manual'
     check (channel in ('whatsapp','instagram','facebook','tiktok','webchat','manual')),
   external_thread_id text,
@@ -100,20 +106,23 @@ create table if not exists public.conversations (
   last_message_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (business_id, channel, external_thread_id)
+  unique (business_id, channel, external_thread_id),
+  unique (business_id, id),
+  foreign key (business_id, customer_id) references public.customers(business_id, id) on delete set null (customer_id)
 );
 
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
-  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  conversation_id uuid not null,
   direction text not null check (direction in ('inbound','outbound','internal')),
   body text not null,
   external_message_id text,
   delivery_status text not null default 'local'
     check (delivery_status in ('local','queued','sent','delivered','read','failed')),
   sent_by uuid references auth.users(id) on delete set null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  foreign key (business_id, conversation_id) references public.conversations(business_id, id) on delete cascade
 );
 
 create index if not exists products_business_active_idx on public.products (business_id, is_active);
@@ -127,8 +136,8 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
-as $$
+set search_path = public, pg_temp
+as $
   select exists (
     select 1 from public.business_members
     where business_id = target_business_id and user_id = auth.uid()
@@ -180,8 +189,8 @@ create or replace function public.create_business(
 returns uuid
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = public, pg_temp
+as $
 declare new_business_id uuid;
 begin
   if auth.uid() is null then
@@ -235,5 +244,7 @@ create policy "Members can manage conversations"
 create policy "Members can manage messages"
   on public.messages for all to authenticated using (public.is_business_member(business_id)) with check (public.is_business_member(business_id));
 
+revoke all on function public.is_business_member(uuid) from public;
+revoke all on function public.create_business(text,text) from public;
 grant execute on function public.is_business_member(uuid) to authenticated;
 grant execute on function public.create_business(text,text) to authenticated;
