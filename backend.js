@@ -5,9 +5,10 @@
   window.meridian = { client, user:null, business:null };
   const $ = s => document.querySelector(s);
   let mode = "signin";
+  let recoveryMode = false;
   function feedback(id,msg){ const el=$(id); if(el) el.textContent=msg||""; }
   function showAuth(){ $("#authGate").hidden=false; $("#workspaceGate").hidden=true; }
-  function setMode(next){ mode=next; $("#authTitle").textContent=next==="signin"?"Welcome back.":"Create your account."; $("#authIntro").textContent=next==="signin"?"Sign in to open your business workspace.":"Start with your MERIDIAN founder account."; $("#authNameWrap").hidden=next==="signin"; $("#authPassword").autocomplete=next==="signin"?"current-password":"new-password"; $("#authSubmit").textContent=next==="signin"?"Sign in":"Create account"; $("#authSwitch").textContent=next==="signin"?"New to MERIDIAN? Create an account":"Already registered? Sign in"; feedback("#authFeedback",""); }
+  function setMode(next){ mode=next; recoveryMode=false; $("#authSwitch").hidden=false; $("#forgotPassword").hidden=next!=="signin"; $("#authTitle").textContent=next==="signin"?"Welcome back.":"Create your account."; $("#authIntro").textContent=next==="signin"?"Sign in to open your business workspace.":"Start with your MERIDIAN founder account."; $("#authNameWrap").hidden=next==="signin"; $("#authPassword").autocomplete=next==="signin"?"current-password":"new-password"; $("#authSubmit").textContent=next==="signin"?"Sign in":"Create account"; $("#authSwitch").textContent=next==="signin"?"New to MERIDIAN? Create an account":"Already registered? Sign in"; feedback("#authFeedback",""); }
   async function loadWorkspace(user){
     const {data,error}=await client.from("business_members").select("business_id,role,businesses(id,name,industry)").eq("user_id",user.id).limit(1).maybeSingle();
     if(error) throw error;
@@ -31,12 +32,29 @@
     document.dispatchEvent(new CustomEvent("meridian:products-loaded",{detail:window.meridian.products}));
   }
   $("#authSwitch").addEventListener("click",()=>setMode(mode==="signin"?"signup":"signin"));
+  $("#forgotPassword").addEventListener("click",async()=>{
+    const email=$("#authEmail").value.trim();
+    if(!email){feedback("#authFeedback","Enter your account email first.");$("#authEmail").focus();return;}
+    const button=$("#forgotPassword");button.disabled=true;feedback("#authFeedback","");
+    try{
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+      if(error) throw error;
+      feedback("#authFeedback","If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.");
+    }catch(err){feedback("#authFeedback",err.message||"Could not send a reset email.");}
+    finally{button.disabled=false;}
+  });
   $("#authForm").addEventListener("submit",async e=>{
     e.preventDefault(); const email=$("#authEmail").value.trim(),password=$("#authPassword").value;
     const button=$("#authSubmit"); button.disabled=true; feedback("#authFeedback","");
     try{
       let result;
-      if(mode==="signup") result=await client.auth.signUp({email,password,options:{data:{full_name:$("#authName").value.trim()}}});
+      if(recoveryMode){
+        result=await client.auth.updateUser({password});
+        if(result.error) throw result.error;
+        recoveryMode=false;$("#authPassword").value="";setMode("signin");
+        feedback("#authFeedback","Password updated. You can now sign in with your new password.");
+        return;
+      }else if(mode==="signup") result=await client.auth.signUp({email,password,options:{data:{full_name:$("#authName").value.trim()}}});
       else result=await client.auth.signInWithPassword({email,password});
       if(result.error) throw result.error;
       if(mode==="signup" && !result.data.session){ feedback("#authFeedback","Account created. Check your email to confirm, then sign in."); return; }
@@ -58,6 +76,13 @@
   $("#signOutSetup").addEventListener("click",()=>client.auth.signOut());
   client.auth.onAuthStateChange(async(event,session)=>{
     if(event==="SIGNED_OUT"){window.meridian.user=null;window.meridian.business=null;showAuth();setMode("signin");}
+    if(event==="PASSWORD_RECOVERY"){
+      showAuth();recoveryMode=true;mode="signin";$("#authTitle").textContent="Choose a new password.";
+      $("#authIntro").textContent="Enter a new password for your MERIDIAN account.";
+      $("#authPassword").value="";$("#authPassword").autocomplete="new-password";
+      $("#authPassword").placeholder="At least 8 characters";$("#authSubmit").textContent="Update password";
+      $("#authSwitch").hidden=true;$("#forgotPassword").hidden=true;feedback("#authFeedback","");
+    }
     if(event==="SIGNED_IN" && session?.user){window.meridian.user=session.user;try{await loadWorkspace(session.user);}catch(err){feedback("#authFeedback",err.message);}}
   });
   (async()=>{try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){window.meridian.user=data.session.user;await loadWorkspace(data.session.user);}else{showAuth();setMode("signin");}}catch(err){showAuth();feedback("#authFeedback",err.message||"Could not connect to Supabase.");}})();
