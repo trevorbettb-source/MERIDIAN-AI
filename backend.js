@@ -23,6 +23,7 @@
     const conn=document.querySelector(".connection-card p"); if(conn) conn.textContent="Your business workspace is connected to Supabase.";
     await loadProducts();
     await loadOrders();
+    await loadCustomers();
   }
   async function loadProducts(){
     const b=window.meridian.business; if(!b) return;
@@ -31,6 +32,17 @@
     if(data && data.length){ window.meridian.products=data; }
     else { window.meridian.products=[]; }
     document.dispatchEvent(new CustomEvent("meridian:products-loaded",{detail:window.meridian.products}));
+  }
+  async function loadCustomers(){
+    const b=window.meridian.business; if(!b) return;
+    const {data:customers,error}=await client.from("customers").select("id,full_name,phone,email,notes,created_at").eq("business_id",b.id).order("created_at",{ascending:false});
+    if(error){console.error(error);document.dispatchEvent(new CustomEvent("meridian:customers-error",{detail:error.message}));return;}
+    const {data:orders, error:orderError}=await client.from("orders").select("customer_id,total").eq("business_id",b.id);
+    if(orderError){console.error(orderError);document.dispatchEvent(new CustomEvent("meridian:customers-error",{detail:orderError.message}));return;}
+    const totals={};
+    (orders||[]).forEach(o=>{if(!o.customer_id)return;const item=totals[o.customer_id]||(totals[o.customer_id]={orders:0,spent:0});item.orders++;item.spent+=Number(o.total||0);});
+    const result=(customers||[]).map(c=>({...c,order_count:totals[c.id]?.orders||0,total_spent:totals[c.id]?.spent||0}));
+    document.dispatchEvent(new CustomEvent("meridian:customers-loaded",{detail:result}));
   }
   async function loadOrders(){
     const b=window.meridian.business; if(!b) return;
