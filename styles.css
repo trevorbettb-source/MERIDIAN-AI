@@ -15,3 +15,10 @@
 #financeTable td{white-space:nowrap}
 #financeTable .table-action{white-space:nowrap}
 @media(max-width:800px){.finance-cards{grid-template-columns:1fr}}
+
+/* Expense tracking */
+.expense-summary-cards{margin-top:-2px}
+.expense-summary-cards .metric-card{min-height:112px}
+#expensesTable td{white-space:nowrap}
+#expensesTable td:first-child{white-space:normal;min-width:170px}
+@media(max-width:800px){.expense-summary-cards{grid-template-columns:1fr}}
