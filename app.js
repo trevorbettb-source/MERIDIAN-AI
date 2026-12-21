@@ -14,7 +14,7 @@ const state = {
   selectedConversation:0
 };
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
-function page(name){$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$$(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===name));$("#crumbCurrent").textContent=({overview:"Overview",inbox:"Inbox",orders:"Orders",products:"Products",customers:"Customers",assistant:"AI assistant",analytics:"Analytics",settings:"Connections"})[name]||name;$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});if(name==="inbox")renderConversations()}
+function page(name){$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$$(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===name));$("#crumbCurrent").textContent=({overview:"Overview",inbox:"Inbox",orders:"Orders",products:"Products",customers:"Customers",finance:"Finance",assistant:"AI assistant",analytics:"Analytics",settings:"Connections"})[name]||name;$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});if(name==="inbox")renderConversations()}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
 $("#mobileMenu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
 $("#todayLabel").textContent=new Intl.DateTimeFormat("en-KE",{weekday:"short",day:"numeric",month:"short"}).format(new Date()).toUpperCase();
@@ -22,36 +22,22 @@ $(".banner-close").addEventListener("click",()=>$(".demo-banner").remove());
 function statusLabel(s){return ({pending:"Pending",awaiting_payment:"Awaiting payment",processing:"Processing",ready_to_ship:"Ready to ship",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"})[s]||s}
 function statusClass(s){return statusLabel(s).toLowerCase().replaceAll(" ","-")}
 function renderFinance(){
- const paid=state.orders.filter(o=>o.paymentStatus==="paid"&&o.status!=="cancelled");
- const total=paid.reduce((sum,o)=>sum+o.amount,0);
+ const active=state.orders.filter(o=>o.status!=="cancelled");
+ const paid=active.filter(o=>o.paymentStatus==="paid");
+ const outstanding=active.filter(o=>["unpaid","pending"].includes(o.paymentStatus));
+ const collected=paid.reduce((sum,o)=>sum+o.amount,0), owed=outstanding.reduce((sum,o)=>sum+o.amount,0), orderValue=active.reduce((sum,o)=>sum+o.amount,0);
  const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
- const monthStart=new Date();monthStart.setHours(0,0,0,0);monthStart.setDate(1);
- const range=$("#salesRange")?.value||"week";
- const periodPaid=paid.filter(o=>new Date(o.createdAt)>=(range==="month"?monthStart:weekStart));
- const periodTotal=periodPaid.reduce((sum,o)=>sum+o.amount,0);
- const awaiting=state.orders.filter(o=>["processing","ready_to_ship","shipped"].includes(o.status)).length;
- const gross=$("#grossSalesValue");if(gross)gross.textContent=money(total);
+ const weekTotal=paid.filter(o=>new Date(o.createdAt)>=weekStart).reduce((sum,o)=>sum+o.amount,0);
+ const gross=$("#grossSalesValue");if(gross)gross.textContent=money(collected);
  const count=$("#ordersReceivedValue");if(count)count.textContent=String(state.orders.length);
- const fulfil=$("#fulfilmentValue");if(fulfil)fulfil.textContent=String(awaiting).padStart(2,"0");
- const chart=$("#chartTotal");if(chart)chart.textContent=money(periodTotal);
- const buckets=Array(7).fill(0),labels=[];
- if(range==="month"){
-  const days=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0).getDate();
-  const span=Math.ceil(days/7);
-  for(let n=0;n<7;n++)labels.push(String(Math.min(n*span+1,days)));
-  periodPaid.forEach(o=>{const day=new Date(o.createdAt).getDate();buckets[Math.min(6,Math.floor((day-1)/span))]+=o.amount});
- }else{
-  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(x=>labels.push(x));
-  periodPaid.forEach(o=>{const d=new Date(o.createdAt);const index=(d.getDay()+6)%7;buckets[index]+=o.amount});
- }
- const max=Math.max(...buckets,1),points=buckets.map((v,n)=>({x:n*110,y:176-(v/max)*150}));
- const path=points.map((p,n)=>(n?"L":"M")+p.x+" "+p.y).join(" ");
- const line=$("#chartLine"),fill=$("#chartFillPath");if(line)line.setAttribute("d",path);if(fill)fill.setAttribute("d",path+" L660 190 L0 190Z");
- const axis=$("#xAxis");if(axis)axis.innerHTML=labels.map(x=>"<span>"+x+"</span>").join("");
- const yAxis=document.querySelector(".y-axis");if(yAxis)yAxis.innerHTML=[1,.75,.5,.25,0].map(v=>"<span>"+(max*v>=1000?(max*v/1000).toFixed(1)+"k":Math.round(max*v))+"</span>").join("");
- const dot=document.querySelector(".sales-chart circle");if(dot){dot.setAttribute("cx",points[6].x);dot.setAttribute("cy",points[6].y)}
- const chartLabel=document.querySelector(".chart-summary .trend");if(chartLabel)chartLabel.textContent=range==="month"?"Paid this month":"Paid this week";
- const note=$("#revenueNote");if(note)note.textContent=paid.length+" paid order"+(paid.length===1?"":"s")+" in total · unpaid and cancelled orders are excluded";
+ const fulfil=$("#fulfilmentValue");if(fulfil)fulfil.textContent=String(active.filter(o=>["processing","ready_to_ship","shipped"].includes(o.status)).length).padStart(2,"0");
+ const chart=$("#chartTotal");if(chart)chart.textContent=money(weekTotal);
+ const note=$("#revenueNote");if(note)note.textContent=paid.length+" paid order"+(paid.length===1?"":"s")+" · excludes unpaid and cancelled orders";
+ if($("#financeCollected"))$("#financeCollected").textContent=money(collected);
+ if($("#financeOutstanding"))$("#financeOutstanding").textContent=money(owed);
+ if($("#financeOrderValue"))$("#financeOrderValue").textContent=money(orderValue);
+ if($("#financeOrderCount"))$("#financeOrderCount").textContent=active.length+" active order"+(active.length===1?"":"s");
+ if($("#financeTable"))$("#financeTable").innerHTML=state.orders.length?state.orders.map(o=>'<tr><td class="order-id">'+escapeHtml(o.id)+'</td><td>'+escapeHtml(o.name)+'</td><td>'+escapeHtml(o.date)+'</td><td>'+money(o.amount)+'</td><td><span class="status '+escapeHtml(o.paymentStatus.replaceAll("_","-"))+'">'+escapeHtml(({unpaid:"Unpaid",pending:"Pending",paid:"Paid",partially_refunded:"Partially refunded",refunded:"Refunded",failed:"Failed"})[o.paymentStatus]||o.paymentStatus)+'</span></td><td>'+(o.status!=="cancelled"&&o.paymentStatus!=="paid"&&!["refunded","partially_refunded"].includes(o.paymentStatus)?'<button class="table-action" data-mark-paid="'+o.dbId+'">Mark received</button>':o.status==="cancelled"?"—":"")+'</td></tr>').join(""):'<tr><td colspan="6">No orders yet. Create an order to start tracking payments.</td></tr>';
 }
 function renderRecent(){ $("#recentOrders").innerHTML=state.orders.slice(0,4).map(o=>`<tr><td class="order-id">${escapeHtml(o.id)}</td><td><span class="customer-cell"><i class="mini-avatar">${escapeHtml(o.initials)}</i>${escapeHtml(o.name)}</span></td><td>${escapeHtml(o.date)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.status)}">${escapeHtml(statusLabel(o.status))}</span></td></tr>`).join("")||'<tr><td colspan="5">No orders yet.</td></tr>'}
 function renderOrders(){const q=($("#orderSearch")?.value||"").toLowerCase(),filter=$("#orderFilter")?.value||"all";const rows=state.orders.filter(o=>(filter==="all"||statusLabel(o.status)===filter)&&[o.id,o.name,o.item].join(" ").toLowerCase().includes(q));$("#ordersTable").innerHTML=rows.map(o=>`<tr><td class="order-id">${escapeHtml(o.id)}</td><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.item)}</td><td>${escapeHtml(o.date)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.status)}">${escapeHtml(statusLabel(o.status))}</span></td><td><button class="table-action" data-order="${o.dbId}">Update ↗</button></td></tr>`).join("")||'<tr><td colspan="7">No live orders yet.</td></tr>'}
@@ -129,6 +115,7 @@ async function refreshLiveCustomers(){const business=window.meridian?.business,c
 $("#newCustomerButton").addEventListener("click",()=>openModal("Add a customer",`<div class="form-field"><label>Full name</label><input name="name" required maxlength="160" placeholder="Customer's full name"></div><div class="form-field"><label>Phone number</label><input name="phone" type="tel" maxlength="40" placeholder="+254..."></div><div class="form-field"><label>Email address</label><input name="email" type="email" maxlength="254" placeholder="name@example.com"></div><div class="form-field"><label>Notes</label><input name="notes" maxlength="1000" placeholder="Optional customer notes"></div>`,async data=>{const business=window.meridian?.business,client=window.meridian?.client;if(!business||!client)throw new Error("Your workspace is not connected.");const record={business_id:business.id,full_name:data.get("name").trim(),phone:data.get("phone").trim()||null,email:data.get("email").trim()||null,notes:data.get("notes").trim()||null};const {error}=await client.from("customers").insert(record);if(error)throw error;await refreshLiveCustomers();toast("Customer saved to your workspace.")}));
 
 async function refreshLiveOrders(){const business=window.meridian?.business,client=window.meridian?.client;if(!business||!client)return;const {data,error}=await client.from("orders").select("id,order_number,status,payment_status,total,created_at,customers!orders_business_id_customer_id_fkey(full_name),order_items!order_items_business_id_order_id_fkey(product_name,variant,quantity)").eq("business_id",business.id).order("created_at",{ascending:false});if(error)throw error;document.dispatchEvent(new CustomEvent("meridian:orders-loaded",{detail:data||[]}))}
+$("#financeTable")?.addEventListener("click",async e=>{const button=e.target.closest("[data-mark-paid]");if(!button)return;const order=state.orders.find(o=>o.dbId===button.dataset.markPaid);if(!order)return;if(!confirm("Confirm payment for "+order.id+" ("+money(order.amount)+") has been received?"))return;const business=window.meridian?.business,client=window.meridian?.client;if(!business||!client){toast("Your workspace is not connected.");return;}button.disabled=true;try{const {data,error}=await client.from("orders").update({payment_status:"paid"}).eq("id",order.dbId).eq("business_id",business.id).select("id,payment_status").single();if(error)throw error;if(!data)throw new Error("Payment update could not be confirmed.");await refreshLiveOrders();toast("Payment marked as received.");}catch(err){toast(err.message||"Could not update payment.");button.disabled=false;}});
 $("#ordersTable").addEventListener("click",e=>{const b=e.target.closest("[data-order]");if(!b)return;const o=state.orders.find(x=>x.dbId===b.dataset.order);if(!o)return;const choices=[["awaiting_payment","Awaiting payment"],["processing","Processing"],["ready_to_ship","Ready to ship"],["shipped","Shipped"],["delivered","Delivered"],["cancelled","Cancelled"]];openModal("Update order status",`<div class="form-field"><label>Order ${escapeHtml(o.id)}</label><select name="status">${choices.map(([v,l])=>`<option value="${v}" ${v===o.status?"selected":""}>${l}</option>`).join("")}</select></div><div class="form-field"><label>Payment status</label><select name="payment_status"><option value="unpaid" ${o.paymentStatus==="unpaid"?"selected":""}>Unpaid</option><option value="pending" ${o.paymentStatus==="pending"?"selected":""}>Payment pending</option><option value="paid" ${o.paymentStatus==="paid"?"selected":""}>Paid</option><option value="refunded" ${o.paymentStatus==="refunded"?"selected":""}>Refunded</option></select><small>Only orders marked Paid count toward revenue received. Moving an order into Processing reserves stock. Cancelling a reserved order returns its stock.</small></div>`,async data=>{const business=window.meridian?.business,client=window.meridian?.client;if(!business||!client)throw new Error("Your workspace is not connected.");const {error}=await client.rpc("update_order_status",{p_business_id:business.id,p_order_id:o.dbId,p_status:data.get("status")});if(error)throw error;const {error:paymentError}=await client.from("orders").update({payment_status:data.get("payment_status")}).eq("id",o.dbId).eq("business_id",business.id);if(paymentError)throw paymentError;await refreshLiveOrders();toast("Order and payment details saved.")})});
 function openModal(title,fields,onSave){
  $("#modalTitle").textContent=title;$("#modalFields").innerHTML=fields;$("#modalBackdrop").classList.add("open");
