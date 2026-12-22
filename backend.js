@@ -7,7 +7,13 @@
   let mode = "signin";
   let recoveryMode = false;
   function feedback(id,msg){ const el=$(id); if(el) el.textContent=msg||""; }
-  function showAuth(){ $("#meridianHome").hidden=false; $("#authGate").hidden=true; $("#workspaceGate").hidden=true; $(".app-shell").hidden=true; }
+  function showAuth(){
+    const directSignIn = new URLSearchParams(window.location.search).get("signin")==="1";
+    $("#meridianHome").hidden=directSignIn;
+    $("#authGate").hidden=!directSignIn;
+    $("#workspaceGate").hidden=true;
+    $(".app-shell").hidden=true;
+  }
   function setMode(next){ mode=next; recoveryMode=false; $("#authSwitch").hidden=false; $("#forgotPassword").hidden=next!=="signin"; $("#authTitle").textContent=next==="signin"?"Welcome back.":"Create your account."; $("#authIntro").textContent=next==="signin"?"Sign in to open your business workspace.":"Start with your MERIDIAN founder account."; $("#authNameWrap").hidden=next==="signin"; $("#authPassword").autocomplete=next==="signin"?"current-password":"new-password"; $("#authSubmit").textContent=next==="signin"?"Sign in":"Create account"; $("#authSwitch").textContent=next==="signin"?"New to MERIDIAN? Create an account":"Already registered? Sign in"; feedback("#authFeedback",""); }
   document.addEventListener("meridian:enter-workspace",async()=>{
     if(!window.meridian.user){ showAuth(); setMode("signin"); return; }
@@ -19,8 +25,9 @@
     if(error) throw error;
     if(!data?.businesses){ $("#meridianHome").hidden=true; $("#authGate").hidden=true; $(".app-shell").hidden=true; $("#workspaceGate").hidden=false; return; }
     window.meridian.business=data.businesses;
-    // Keep the new MERIDIAN experience in control. The legacy dashboard is retired from the live interface while its data workflows are rebuilt into the new screens.
-    $("#meridianHome").hidden=false; $("#workspaceGate").hidden=true; $("#authGate").hidden=true; $(".app-shell").hidden=true;
+    // Open the real business workspace after authentication. The public immersive
+    // homepage is separate (index.html); this page hosts the authenticated product.
+    $("#meridianHome").hidden=true; $("#workspaceGate").hidden=true; $("#authGate").hidden=true; $(".app-shell").hidden=false;
     const title=document.querySelector(".workspace-copy strong"); if(title) title.textContent=data.businesses.name;
     const crumb=document.querySelector(".breadcrumbs span"); if(crumb) crumb.textContent=data.businesses.name;
     const avatar=document.querySelector(".workspace-avatar"); if(avatar) avatar.textContent=data.businesses.name.slice(0,1).toUpperCase();
@@ -120,5 +127,5 @@
     }
     if(event==="SIGNED_IN" && session?.user){window.meridian.user=session.user;}
   });
-  (async()=>{try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){window.meridian.user=data.session.user;showAuth();}else{showAuth();setMode("signin");}}catch(err){showAuth();feedback("#authFeedback",err.message||"Could not connect to Supabase.");}})();
+  (async()=>{try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){window.meridian.user=data.session.user;await loadWorkspace(data.session.user);}else{showAuth();setMode("signin");}}catch(err){showAuth();feedback("#authFeedback",err.message||"Could not connect to Supabase.");}})();
 })();
