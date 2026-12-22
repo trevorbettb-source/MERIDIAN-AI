@@ -48,6 +48,29 @@ h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,
 @media(pointer:fine){#cur{display:block}}
 @media(max-width:760px){section{justify-content:flex-end;padding:90px 6vw 8vh}section.right{align-items:flex-start}#counter,#rooms,#faq{justify-content:center}#end{justify-content:flex-end}.console{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#cur{display:none}}
+
+/* MERIDIAN global commerce additions */
+.global-panel{width:min(1050px,100%);display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.global-panel .glass{min-width:0}
+.field{display:grid;gap:7px;margin:12px 0}
+.field label,.muted{font-size:13px;color:#c8bdaF}
+.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #f4ead955;border-radius:12px;background:#110d17;color:var(--text);padding:12px 14px;font:inherit}
+.field select option{background:#1b1526;color:var(--text)}
+.convert-result{font:clamp(30px,5vw,48px) Gloock,serif;color:var(--teal);margin:10px 0}
+.route{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0}
+.route-step{border-top:2px solid #f4ead933;padding-top:12px;font-size:13px;color:#c8bdaf;position:relative}
+.route-step:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:var(--sand);position:absolute;top:-6px;left:0;box-shadow:0 0 18px var(--sand)}
+.route-step strong{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.parcel-track{height:8px;background:#f4ead922;border-radius:20px;overflow:hidden;margin:16px 0}
+.parcel-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--sand),var(--teal));border-radius:20px;transition:width 1s}
+.parcel-box{font-size:46px;display:inline-block;filter:drop-shadow(0 0 16px #f2c78566);transition:transform 1s}
+.parcel-box.moving{transform:translateX(min(55vw,520px)) rotate(12deg)}
+.waitlist{width:min(680px,100%)}
+.waitlist form{display:grid;grid-template-columns:1fr auto;gap:8px}
+.waitlist input{min-width:0;background:#110d17;color:var(--text);border:1px solid #f4ead955;border-radius:40px;padding:13px 17px;font:inherit}
+.legal-note{font-size:13px;color:#c8bdaf;max-width:70ch}
+@media(max-width:760px){.global-panel{grid-template-columns:1fr}.waitlist form{grid-template-columns:1fr}.route{gap:5px}.route-step{font-size:11px}.route-step strong{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -56,7 +79,7 @@ h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,
 <div id="cur"></div>
 <div id="clock" aria-hidden="true">06:40</div>
 <dialog id="pal" aria-label="Commands"><input id="q" placeholder="Type a command" aria-label="Type a command"><div id="cmds"></div></dialog>
-<nav><b>MERIDIAN</b><span><a class="btn" href="app.html?signin=1" style="padding:8px 16px;font-size:14px">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
+<nav><b>MERIDIAN</b><span><a class="btn" href="#global" style="padding:8px 14px;font-size:13px">Global</a> <a class="btn" href="#about" style="padding:8px 14px;font-size:13px">About</a> <a class="btn" href="app.html?signin=1" style="padding:8px 16px;font-size:14px">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
 <main>
 <section data-k="0" data-x=".45" data-o=".9"><h1 aria-label="Commerce, in rhythm."></h1><p>The workspace for independent shops that sell through conversations.</p><p>Press and hold an empty spot to gather the particles, then let go.</p><a class="btn" href="#counter">Try the counter</a><a class="btn" href="app.html?signin=1">Open your workspace</a></section>
 <section data-k="1" data-x=".45" data-o=".9"><h2>A message lands.</h2><p>Your customer asks. The chat sits beside their number and order history.</p></section>
@@ -87,6 +110,81 @@ h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,
 <article class="glass room"><h3>Finance</h3><p>Money in, money owed and expenses.</p></article>
 <article class="glass room"><h3>Assistant</h3><p>A sales helper preview with scripted replies.</p></article>
 </div></section>
+
+<section id="global" data-k="4" data-x="0" data-o=".45">
+<h2>Commerce has no border.</h2>
+<p>Choose where your business is based. MERIDIAN adapts the currency display for this preview.</p>
+<div class="global-panel">
+  <div class="glass">
+    <p class="muted">YOUR BUSINESS LOCATION</p>
+    <div class="field"><label for="countryPick">Country · alphabetical list</label><select id="countryPick"></select></div>
+    <div class="field"><label for="currencyPick">Display currency</label><select id="currencyPick"></select></div>
+    <p class="muted" id="countryNote">Currency settings apply to this preview only.</p>
+  </div>
+  <div class="glass">
+    <p class="muted">QUICK CURRENCY CONVERTER</p>
+    <div class="field"><label for="convertAmount">Amount</label><input id="convertAmount" type="number" min="0" step="any" value="1000"></div>
+    <div class="field"><label for="fromCurrency">From</label><select id="fromCurrency"></select></div>
+    <div class="field"><label for="toCurrency">To</label><select id="toCurrency"></select></div>
+    <div class="convert-result" id="convertResult">—</div>
+    <p class="muted" id="rateNote" aria-live="polite">Indicative rates load when available. No payment is made.</p>
+    <button id="convertRefresh" type="button">Refresh rate</button>
+  </div>
+</div>
+</section>
+<section id="checkout" data-k="4" data-x="0" data-o=".35">
+<h2>One clear sentence. One order.</h2>
+<p>A compact checkout preview: describe the item, quantity and destination in a single line. This is a demo and does not charge a customer.</p>
+<div class="glass" style="width:min(760px,100%)">
+  <div class="field"><label for="checkoutLine">Customer checkout sentence</label><input id="checkoutLine" value="1 linen co-ord, sand, deliver to Westlands" maxlength="180"></div>
+  <button id="parseCheckout" type="button">Create preview order</button>
+  <p id="checkoutSummary" aria-live="polite" style="margin-top:14px">Your order summary will appear here.</p>
+</div>
+</section>
+<section id="journey" data-k="4" data-x="0" data-o=".4">
+<h2>Follow the journey.</h2>
+<p>See how an order moves from confirmation to delivery. This is an illustrative journey, not live courier tracking.</p>
+<div class="glass" style="width:min(760px,100%)">
+  <div class="parcel-box" id="parcelBox" aria-hidden="true">📦</div>
+  <div class="parcel-track"><span id="parcelProgress"></span></div>
+  <div class="route">
+    <div class="route-step"><strong>01 · Confirmed</strong>Order received</div>
+    <div class="route-step"><strong>02 · Prepared</strong>Item packed</div>
+    <div class="route-step"><strong>03 · In transit</strong>On its way</div>
+    <div class="route-step"><strong>04 · Delivered</strong>At the door</div>
+  </div>
+  <p id="parcelStatus" aria-live="polite">Ready when you are.</p>
+  <button id="startJourney" type="button">Play parcel journey</button>
+</div>
+</section>
+<section id="about" data-k="5" data-x="0" data-o=".6">
+<h2>Built for the way business moves.</h2>
+<p>MERIDIAN is building a more connected operating layer for businesses: conversations, orders, customers, stock and money in one place.</p>
+<div class="rooms" style="margin-top:16px">
+  <article class="glass room"><h3>Clarity</h3><p>Bring the moving parts of a business into one view.</p></article>
+  <article class="glass room"><h3>Connection</h3><p>Keep customer conversations close to the work they create.</p></article>
+  <article class="glass room"><h3>Control</h3><p>Make informed decisions with visibility over orders, stock and cash.</p></article>
+</div>
+<div class="waitlist glass">
+  <h3 style="font-size:34px">Stay in the loop.</h3>
+  <p>Leave an email address to prepare a waitlist message. This preview does not submit or store your details.</p>
+  <form id="waitlistForm">
+    <input id="waitlistEmail" type="email" required placeholder="you@company.com" aria-label="Email address">
+    <button type="submit">Join the waitlist</button>
+  </form>
+  <p id="waitlistStatus" class="muted" aria-live="polite" style="margin-top:10px"></p>
+</div>
+</section>
+<section id="privacy" data-k="5" data-x="0" data-o=".5">
+<h2>Your business stays yours.</h2>
+<p>Trust should be part of the product, not a footnote.</p>
+<div class="glass" style="width:min(760px,100%)">
+  <details><summary>What is this preview collecting?</summary><p>The interactive counter, converter and parcel journey run in your browser. The waitlist form prepares an email draft only; it does not send or store your address.</p></details>
+  <details><summary>Are the sample orders real?</summary><p>No. The marketing-site counter and trading simulation use fictional sample activity. They do not change your live MERIDIAN workspace or Supabase records.</p></details>
+  <details><summary>Are payments or deliveries connected?</summary><p>No. This preview does not process payments, connect to M-Pesa or WhatsApp, or track a real parcel.</p></details>
+</div>
+</section>
+
 <section id="faq" data-k="4" data-x="0" data-o=".35"><h2>Before you ask.</h2>
 <details><summary>Is it connected to WhatsApp or M-Pesa?</summary><p>Not yet. MERIDIAN is an early prototype and the chats here are samples.</p></details>
 <details><summary>Should I enter real customer details?</summary><p>Please don’t while it’s still a prototype.</p></details>
@@ -206,6 +304,65 @@ let vel=0,ly=scrollY,sk=0;
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.2});$$('h2').forEach(h=>io.observe(h));
 if(!calm)$$('.btn,#order,#rush').forEach(b=>{b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.25}px ${(e.clientY-r.top-r.height/2)*.35}px`};b.onpointerleave=()=>b.style.translate=''});
 let beat=0;setInterval(()=>{if(!ac)return;const s=[0,2,4,2,5,4,3,1][beat++%8];note(s,.04,.5);if(beat%2===0)note((s+2)%6,.025,2);burst=Math.max(burst,beat%4===1?.22:.08)},420);
+
+// Global location, currency converter and commerce journey demos.
+const COUNTRY_DATA = [
+["Afghanistan","AFN"],["Albania","ALL"],["Algeria","DZD"],["Angola","AOA"],["Argentina","ARS"],["Australia","AUD"],["Austria","EUR"],["Bangladesh","BDT"],["Belgium","EUR"],["Botswana","BWP"],["Brazil","BRL"],["Canada","CAD"],["China","CNY"],["Colombia","COP"],["Denmark","DKK"],["Egypt","EGP"],["Ethiopia","ETB"],["France","EUR"],["Germany","EUR"],["Ghana","GHS"],["India","INR"],["Indonesia","IDR"],["Ireland","EUR"],["Italy","EUR"],["Japan","JPY"],["Kenya","KES"],["Malaysia","MYR"],["Mexico","MXN"],["Morocco","MAD"],["Netherlands","EUR"],["New Zealand","NZD"],["Nigeria","NGN"],["Norway","NOK"],["Pakistan","PKR"],["Philippines","PHP"],["Poland","PLN"],["Portugal","EUR"],["Rwanda","RWF"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["South Korea","KRW"],["Spain","EUR"],["Sweden","SEK"],["Switzerland","CHF"],["Tanzania","TZS"],["Thailand","THB"],["Turkey","TRY"],["Uganda","UGX"],["Ukraine","UAH"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Vietnam","VND"],["Zambia","ZMW"],["Zimbabwe","USD"]
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const currencyNames = [...new Set(COUNTRY_DATA.map(x=>x[1]).concat(["USD","EUR","GBP","KES"]))].sort();
+const countryPick=document.getElementById('countryPick'), currencyPick=document.getElementById('currencyPick');
+const fromCurrency=document.getElementById('fromCurrency'), toCurrency=document.getElementById('toCurrency');
+function fillSelect(el,values,selected){if(!el)return;el.replaceChildren(...values.map(v=>{const o=document.createElement('option');o.value=Array.isArray(v)?v[1]:v;o.textContent=Array.isArray(v)?v[0]+' · '+v[1]:v;o.selected=o.value===selected;return o}))}
+fillSelect(countryPick,COUNTRY_DATA.map(([name,code])=>[name,code]),"KES");
+fillSelect(currencyPick,currencyNames,"KES");fillSelect(fromCurrency,currencyNames,"KES");fillSelect(toCurrency,currencyNames,"USD");
+if(countryPick){countryPick.value="KES";countryPick.addEventListener('change',()=>{const row=COUNTRY_DATA.find(x=>x[1]===countryPick.value);currencyPick.value=row?row[1]:"USD";fromCurrency.value=currencyPick.value;convertNow()})}
+if(currencyPick)currencyPick.addEventListener('change',()=>{fromCurrency.value=currencyPick.value;convertNow()});
+let exchangeRates=null, rateBase=null;
+async function convertNow(){
+ const amount=Number(document.getElementById('convertAmount')?.value||0),from=fromCurrency?.value||"KES",to=toCurrency?.value||"USD",out=document.getElementById('convertResult'),noteEl=document.getElementById('rateNote');
+ if(!out)return;
+ try{
+  if(!exchangeRates||rateBase!==from){
+   noteEl.textContent="Loading indicative exchange rate…";
+   const response=await fetch('https://open.er-api.com/v6/latest/'+encodeURIComponent(from));
+   if(!response.ok)throw new Error('Rate service unavailable');
+   const data=await response.json();if(data.result!=="success")throw new Error('Rate unavailable');
+   exchangeRates=data.rates;rateBase=from;
+  }
+  const rate=exchangeRates[to];if(!rate)throw new Error('This currency pair is not available.');
+  out.textContent=new Intl.NumberFormat(undefined,{style:'currency',currency:to,maximumFractionDigits:2}).format(amount*rate);
+  noteEl.textContent=`1 ${from} = ${rate.toFixed(5)} ${to} · indicative rate from ${new Date().toLocaleString()}.`;
+ }catch(err){out.textContent="Rate unavailable";noteEl.textContent="Could not load a live reference rate. Check your connection or try another currency."}
+}
+['convertAmount','fromCurrency','toCurrency'].forEach(id=>document.getElementById(id)?.addEventListener('input',convertNow));
+document.getElementById('convertRefresh')?.addEventListener('click',()=>{exchangeRates=null;rateBase=null;convertNow()});
+convertNow();
+
+document.getElementById('parseCheckout')?.addEventListener('click',()=>{
+ const line=document.getElementById('checkoutLine').value.trim();
+ const summary=document.getElementById('checkoutSummary');
+ if(!line){summary.textContent="Enter a checkout sentence first.";return}
+ summary.textContent=`Preview order received: “${line}”. No payment has been taken and no live order has been created.`;
+ burst=.35;note(3,.05);
+});
+document.getElementById('startJourney')?.addEventListener('click',()=>{
+ const parcel=document.getElementById('parcelBox'),progress=document.getElementById('parcelProgress'),status=document.getElementById('parcelStatus'),button=document.getElementById('startJourney');
+ const stages=["Order confirmed.","Being prepared for dispatch.","In transit to its destination.","Delivered in this demonstration."];
+ button.disabled=true;parcel.classList.remove('moving');progress.style.width="0%";
+ let step=0;status.textContent=stages[0];
+ const advance=()=>{step++;if(step>=stages.length){progress.style.width="100%";status.textContent=stages[3]+" This is a visual demo, not courier tracking.";parcel.classList.remove('moving');button.disabled=false;button.textContent="Replay parcel journey";return}
+  progress.style.width=(step/(stages.length-1)*100)+"%";status.textContent=stages[step];parcel.classList.toggle('moving',step===2);setTimeout(advance,1250)};
+ setTimeout(advance,850);
+});
+document.getElementById('waitlistForm')?.addEventListener('submit',e=>{
+ e.preventDefault();const email=document.getElementById('waitlistEmail').value.trim();
+ const status=document.getElementById('waitlistStatus');
+ status.textContent="Your email app can open a draft. Nothing has been submitted or stored.";
+ const subject=encodeURIComponent("MERIDIAN early access");
+ const body=encodeURIComponent("Please add me to the MERIDIAN early access list.\n\nEmail: "+email);
+ window.location.href="mailto:?subject="+subject+"&body="+body;
+});
+
 world().catch(e=>console.error(e));
 </script>
 </body>
