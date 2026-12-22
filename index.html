@@ -462,7 +462,8 @@ function createRouteGlobe(){
  (function animate(){requestAnimationFrame(animate);if(!calm){globe.rotation.y+=.0018;stars.rotation.y-=.0002}if(playing){progress+=.0008;if(progress>=1){progress=1;playing=false}}dot.position.copy(curve.getPoint(progress));const bar=document.getElementById("routeProgress");if(bar)bar.style.width=(progress*100)+"%";renderer.render(scene,camera)})();
 }
 createRouteGlobe();
-\nworld().catch(e=>console.error(e));
+
+world().catch(e=>console.error(e));
 </script>
 </body>
 </html>
