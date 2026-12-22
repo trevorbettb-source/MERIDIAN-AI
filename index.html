@@ -129,7 +129,7 @@
   <script>(()=>{const home=document.getElementById("meridianHome"),auth=document.getElementById("authGate");const open=()=>{if(window.meridian?.user){document.dispatchEvent(new CustomEvent("meridian:enter-workspace"));return;}if(home)home.hidden=true;if(auth)auth.hidden=false;document.getElementById("authEmail")?.focus();};document.getElementById("openSignIn")?.addEventListener("click",open);document.getElementById("enterMeridian")?.addEventListener("click",open);document.getElementById("seeIntelligence")?.addEventListener("click",()=>document.getElementById("homeHeadline")?.scrollIntoView({behavior:"smooth",block:"center"}));})();</script>
   <script>document.getElementById("togglePassword")?.addEventListener("click",function(){const field=document.getElementById("authPassword");const reveal=field.type==="password";field.type=reveal?"text":"password";this.textContent=reveal?"Hide":"Show";this.setAttribute("aria-label",reveal?"Hide password":"Show password");this.setAttribute("aria-pressed",String(reveal));});</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="backend.js?v=meridian-home-03"></script>
-  <script src="app.js?v=meridian-home-03"></script>
+  <script src="backend.js?v=meridian-rebuild-01"></script>
+  <script src="app.js?v=meridian-rebuild-01"></script>
 </body>
 </html>
