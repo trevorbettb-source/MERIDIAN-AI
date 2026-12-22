@@ -117,7 +117,7 @@
       $("#authPassword").placeholder="At least 8 characters";$("#authSubmit").textContent="Update password";
       $("#authSwitch").hidden=true;$("#forgotPassword").hidden=true;feedback("#authFeedback","");
     }
-    if(event==="SIGNED_IN" && session?.user){window.meridian.user=session.user;try{await loadWorkspace(session.user);}catch(err){feedback("#authFeedback",err.message);}}
+    if(event==="SIGNED_IN" && session?.user){window.meridian.user=session.user;}
   });
   (async()=>{try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){window.meridian.user=data.session.user;showAuth();}else{showAuth();setMode("signin");}}catch(err){showAuth();feedback("#authFeedback",err.message||"Could not connect to Supabase.");}})();
 })();
