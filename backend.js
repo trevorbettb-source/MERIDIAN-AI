@@ -19,7 +19,8 @@
     if(error) throw error;
     if(!data?.businesses){ $("#meridianHome").hidden=true; $("#authGate").hidden=true; $(".app-shell").hidden=true; $("#workspaceGate").hidden=false; return; }
     window.meridian.business=data.businesses;
-    $("#meridianHome").hidden=true; $("#workspaceGate").hidden=true; $("#authGate").hidden=true; $(".app-shell").hidden=false;
+    // Keep the new MERIDIAN experience in control. The legacy dashboard is retired from the live interface while its data workflows are rebuilt into the new screens.
+    $("#meridianHome").hidden=false; $("#workspaceGate").hidden=true; $("#authGate").hidden=true; $(".app-shell").hidden=true;
     const title=document.querySelector(".workspace-copy strong"); if(title) title.textContent=data.businesses.name;
     const crumb=document.querySelector(".breadcrumbs span"); if(crumb) crumb.textContent=data.businesses.name;
     const avatar=document.querySelector(".workspace-avatar"); if(avatar) avatar.textContent=data.businesses.name.slice(0,1).toUpperCase();
