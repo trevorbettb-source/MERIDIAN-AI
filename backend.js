@@ -9,6 +9,11 @@
   function feedback(id,msg){ const el=$(id); if(el) el.textContent=msg||""; }
   function showAuth(){ $("#meridianHome").hidden=false; $("#authGate").hidden=true; $("#workspaceGate").hidden=true; $(".app-shell").hidden=true; }
   function setMode(next){ mode=next; recoveryMode=false; $("#authSwitch").hidden=false; $("#forgotPassword").hidden=next!=="signin"; $("#authTitle").textContent=next==="signin"?"Welcome back.":"Create your account."; $("#authIntro").textContent=next==="signin"?"Sign in to open your business workspace.":"Start with your MERIDIAN founder account."; $("#authNameWrap").hidden=next==="signin"; $("#authPassword").autocomplete=next==="signin"?"current-password":"new-password"; $("#authSubmit").textContent=next==="signin"?"Sign in":"Create account"; $("#authSwitch").textContent=next==="signin"?"New to MERIDIAN? Create an account":"Already registered? Sign in"; feedback("#authFeedback",""); }
+  document.addEventListener("meridian:enter-workspace",async()=>{
+    if(!window.meridian.user){ showAuth(); setMode("signin"); return; }
+    try{ await loadWorkspace(window.meridian.user); }
+    catch(err){ showAuth(); feedback("#authFeedback",err.message||"Could not open your workspace."); }
+  });
   async function loadWorkspace(user){
     const {data,error}=await client.from("business_members").select("business_id,role,businesses(id,name,industry)").eq("user_id",user.id).limit(1).maybeSingle();
     if(error) throw error;
@@ -114,5 +119,5 @@
     }
     if(event==="SIGNED_IN" && session?.user){window.meridian.user=session.user;try{await loadWorkspace(session.user);}catch(err){feedback("#authFeedback",err.message);}}
   });
-  (async()=>{try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){window.meridian.user=data.session.user;await loadWorkspace(data.session.user);}else{showAuth();setMode("signin");}}catch(err){showAuth();feedback("#authFeedback",err.message||"Could not connect to Supabase.");}})();
+  (async()=>{try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){window.meridian.user=data.session.user;showAuth();}else{showAuth();setMode("signin");}}catch(err){showAuth();feedback("#authFeedback",err.message||"Could not connect to Supabase.");}})();
 })();
