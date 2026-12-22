@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <style>#meridianHome[hidden],.app-shell[hidden],#authGate[hidden],#workspaceGate[hidden]{display:none!important}</style>
+  <link rel="stylesheet" href="styles.css?v=meridian-home-03">
 </head>
 <body>
   <div class="meridian-intro" id="meridianIntro" role="status" aria-label="Loading MERIDIAN">
@@ -128,7 +129,7 @@
   <script>(()=>{const home=document.getElementById("meridianHome"),auth=document.getElementById("authGate");const open=()=>{if(window.meridian?.user){document.dispatchEvent(new CustomEvent("meridian:enter-workspace"));return;}if(home)home.hidden=true;if(auth)auth.hidden=false;document.getElementById("authEmail")?.focus();};document.getElementById("openSignIn")?.addEventListener("click",open);document.getElementById("enterMeridian")?.addEventListener("click",open);document.getElementById("seeIntelligence")?.addEventListener("click",()=>document.getElementById("homeHeadline")?.scrollIntoView({behavior:"smooth",block:"center"}));})();</script>
   <script>document.getElementById("togglePassword")?.addEventListener("click",function(){const field=document.getElementById("authPassword");const reveal=field.type==="password";field.type=reveal?"text":"password";this.textContent=reveal?"Hide":"Show";this.setAttribute("aria-label",reveal?"Hide password":"Show password");this.setAttribute("aria-pressed",String(reveal));});</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="backend.js"></script>
-  <script src="app.js"></script>
+  <script src="backend.js?v=meridian-home-03"></script>
+  <script src="app.js?v=meridian-home-03"></script>
 </body>
 </html>
