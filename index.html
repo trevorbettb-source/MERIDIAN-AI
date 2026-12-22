@@ -99,6 +99,83 @@ nav{gap:18px}nav>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;ju
 .locale-control{display:flex;gap:8px;align-items:center}
 .locale-control select{background:#1b1526;color:var(--text);border:1px solid #f4ead955;border-radius:30px;padding:8px 10px;font:12px Figtree,sans-serif;max-width:130px}
 @media(max-width:760px){.tracking-shell{grid-template-columns:1fr}.globe-card{min-height:340px}nav{align-items:flex-start}nav>span{gap:6px}.locale-control{order:3;width:100%;justify-content:flex-end}}
+
+/* MERIDIAN signature experience — global network direction */
+:root{--ink:#07111b;--text:#edf4f1;--sand:#c9d8d3;--teal:#74e0cf;--ember:#e7a86f}
+body{background:#07111b;color:#edf4f1}
+body::before{background:radial-gradient(70% 65% at 78% 35%,#12384988,transparent 70%),radial-gradient(75% 65% at 8% 92%,#173c3b66,transparent 68%)}
+#gl{opacity:.46}
+nav{padding:20px 5.5vw;border-bottom:1px solid #c3e3df16;background:linear-gradient(180deg,#07111be8,transparent);backdrop-filter:blur(10px)}
+nav b{font-size:20px;letter-spacing:.22em}
+nav .btn{background:transparent;color:#dcebe7;border:1px solid #c3e3df35}
+nav .btn:hover{background:#b8eee51c;border-color:#74e0cf}
+nav button{background:#0c1c27;color:#dcebe7;border-color:#c3e3df35}
+section{padding:15vh 8vw;gap:25px}
+.hero-section{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.92fr);align-items:center;column-gap:2vw;padding:145px 8vw 90px;position:relative;overflow:hidden}
+.hero-copy{position:relative;z-index:2;max-width:720px}
+#hero-kicker{display:flex;align-items:center;gap:11px;font-size:10px;letter-spacing:.28em;color:#8de0d0;margin-bottom:26px}
+.signal-dot,.orbit-label i{width:7px;height:7px;border-radius:50%;background:#74e0cf;box-shadow:0 0 16px #74e0cf;display:inline-block}
+.hero-section h1{font-size:clamp(68px,9.2vw,148px);max-width:8ch;letter-spacing:-.055em;line-height:.92}
+.hero-section>div>p{max-width:44ch;font-size:clamp(16px,1.4vw,20px);line-height:1.65;color:#b5c8c8;margin-top:26px}
+.hero-actions{margin-top:30px;gap:13px}
+.hero-actions .btn{padding:15px 23px;font-size:13px;letter-spacing:.02em}
+.hero-actions .btn:first-child{background:#b8eee5;color:#07111b}
+.hero-actions .btn:nth-child(2){background:#0d202c;color:#dcebe7;border:1px solid #c3e3df35}
+.hero-footnote{display:flex;align-items:center;gap:13px;margin-top:56px;font-size:9px;letter-spacing:.2em;color:#789397}
+.hero-footline{width:34px;height:1px;background:#74e0cf}
+.hero-visual{height:min(690px,72vw);min-height:390px;position:relative;display:grid;place-items:center;isolation:isolate}
+.hero-globe{width:min(100%,570px);aspect-ratio:1;position:relative;border-radius:50%;background:radial-gradient(circle at 34% 28%,#286273 0,#123746 33%,#081a28 68%,#07111b 72%);box-shadow:inset -36px -30px 75px #020a12,0 0 100px #1b6a7140;overflow:visible}
+.hero-globe:before{content:"";position:absolute;inset:-2px;border-radius:50%;border:1px solid #9be7dc44;box-shadow:0 0 42px #4dd7c51c,inset 0 0 35px #4dd7c522}
+.hero-globe:after{content:"";position:absolute;inset:7%;border-radius:50%;background:linear-gradient(115deg,transparent 38%,#a4f0e41c 48%,transparent 59%);pointer-events:none}
+.hero-globe svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 8px #74e0cf55)}
+.globe-grid{position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 34px,#a5e5dc12 35px 36px),repeating-linear-gradient(90deg,transparent 0 34px,#a5e5dc0d 35px 36px);mask-image:radial-gradient(circle,#000 0 65%,transparent 68%)}
+.hero-orbit{position:absolute;border:1px solid #8fded329;border-radius:50%;pointer-events:none}
+.orbit-a{width:112%;height:42%;transform:rotate(-28deg)}
+.orbit-b{width:122%;height:58%;transform:rotate(38deg)}
+.node{position:absolute;width:9px;height:9px;border-radius:50%;background:#f0c28e;box-shadow:0 0 20px #f0c28e}
+.node-east{right:12%;top:32%}.node-west{left:10%;top:58%;background:#74e0cf;box-shadow:0 0 20px #74e0cf}.node-south{left:48%;bottom:2%;width:6px;height:6px}
+.orbit-label{position:absolute;font-size:9px;letter-spacing:.16em;color:#b2cbca;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.orbit-label b{font-size:12px;color:#e8f5f1;font-weight:500}
+.label-east{right:-1%;top:25%}.label-west{left:-2%;bottom:26%}
+.hero-coordinate{position:absolute;bottom:5%;right:2%;font:12px/1.8 "DM Mono",monospace;letter-spacing:.1em;color:#d9e8e3;text-align:right}
+.hero-coordinate span{font:9px Figtree,sans-serif;color:#779397;letter-spacing:.16em}
+.hero-bottomline{position:absolute;bottom:28px;left:8vw;right:8vw;display:flex;justify-content:space-between;padding-top:15px;border-top:1px solid #c3e3df20;color:#68858b;font-size:9px;letter-spacing:.18em}
+section:not(.hero-section){position:relative}
+section:not(.hero-section)>h2{max-width:12ch;font-size:clamp(44px,6.5vw,96px);letter-spacing:-.035em}
+section:not(.hero-section)>p{color:#a9bdbd;max-width:48ch}
+.glass{background:linear-gradient(145deg,#102431e8,#0b1a26e8);border:1px solid #a8d8d022;border-radius:18px;box-shadow:0 22px 70px #00000025}
+.room{background:linear-gradient(145deg,#102b36,#0a1a25);border-color:#9adbd51d}
+.room h3{color:#e6f3ef}
+button,.btn{transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s,box-shadow .3s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c326}
+#tracking{padding-top:140px}
+.globe-card{border-radius:22px;box-shadow:0 25px 80px #0006}
+.track-number{letter-spacing:.08em}
+.tracking-info .glass{background:linear-gradient(145deg,#102a35,#0a1a26)}
+#global .field input,#global .field select,#checkout input,#waitlistEmail{background:#081722;border-color:#a8d8d033;color:#edf4f1}
+.mq{color:#b8eee5}
+#clock{color:#9acdc5}
+#load{background:#07111b;color:#b8eee5}
+@media(max-width:900px){
+ .hero-section{grid-template-columns:1fr;padding:125px 7vw 90px;min-height:auto}
+ .hero-copy{padding-top:7vh}
+ .hero-visual{width:min(100%,560px);height:auto;min-height:0;aspect-ratio:1;margin:12px auto 0}
+ .hero-bottomline{left:7vw;right:7vw}
+ .hero-section h1{max-width:9ch}
+}
+@media(max-width:600px){
+ nav{padding:14px 5vw}nav b{font-size:16px}nav>span{max-width:76%;gap:5px}
+ nav>span>a.btn{padding:7px 9px!important;font-size:10px!important}
+ .hero-section{padding:110px 6vw 78px}
+ .hero-section h1{font-size:clamp(60px,16vw,92px)}
+ .hero-visual{width:100%;margin-top:25px}
+ .orbit-label{font-size:7px}.label-east{right:-2%}.label-west{left:-2%}
+ .hero-coordinate{font-size:9px}
+ .hero-bottomline{font-size:7px;left:6vw;right:6vw;bottom:18px}
+ section:not(.hero-section){padding:100px 6vw}
+}
+@media(prefers-reduced-motion:reduce){.hero-orbit,.hero-globe{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -109,7 +186,25 @@ nav{gap:18px}nav>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;ju
 <dialog id="pal" aria-label="Commands"><input id="q" placeholder="Type a command" aria-label="Type a command"><div id="cmds"></div></dialog>
 <nav><b>MERIDIAN</b><span><div class="locale-control"><select id="languagePick" aria-label="Language"></select><select id="navCurrency" aria-label="Currency"></select></div><a class="btn" href="#tracking" style="padding:8px 14px;font-size:13px">Track</a><a class="btn" href="#global" style="padding:8px 14px;font-size:13px">Global</a> <a class="btn" href="#about" style="padding:8px 14px;font-size:13px">About</a> <a class="btn" href="app.html?signin=1" style="padding:8px 16px;font-size:14px">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
 <main>
-<section data-k="0" data-x=".45" data-o=".9"><div id="hero-kicker">A new rhythm for global commerce</div><h1 aria-label="Commerce, in rhythm."></h1><p>The world is your marketplace. MERIDIAN brings every conversation, order and delivery into one connected experience.</p><div class="hero-actions"><a class="btn" href="#tracking">Follow a parcel ↗</a><a class="btn" href="app.html?signin=1">Open your workspace</a></div><p class="muted">One connected view. From first message to front door.</p></section>
+<section class="hero-section" data-k="0" data-x=".45" data-o=".9">
+<div class="hero-copy">
+ <div id="hero-kicker"><span class="signal-dot"></span> THE BUSINESS NETWORK, REIMAGINED</div>
+ <h1 aria-label="Commerce, in rhythm."></h1>
+ <p>The world is your marketplace. MERIDIAN connects the conversations, decisions and movement behind every business.</p>
+ <div class="hero-actions"><a class="btn" href="app.html?signin=1">Enter MERIDIAN ↗</a><a class="btn" href="#tracking">Explore the network</a></div>
+ <div class="hero-footnote"><span class="hero-footline"></span> ONE CONNECTED VIEW · FROM FIRST MESSAGE TO FRONT DOOR</div>
+</div>
+<div class="hero-visual" aria-hidden="true">
+ <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+ <div class="hero-globe"><div class="globe-grid"></div><svg viewBox="0 0 420 420" role="presentation"><defs><clipPath id="heroSphere"><circle cx="210" cy="210" r="174"/></clipPath></defs><g clip-path="url(#heroSphere)" fill="#8ed9c6" opacity=".8"><path d="M92 111l24-27 35-12 23 13 4 25-18 17-8 31-24 11-13-18-24-5-16-17zM185 178l28-12 25 14 10 33-14 31-7 39-19 40-21-12-8-41-20-32 7-35zM258 91l39-14 34 20 20 31-15 21-35-8-22 18-28-18-17-27zM290 225l37-7 30 24-12 35-30 9-20-24z" /></g><g clip-path="url(#heroSphere)" fill="none" stroke="#9bd9dc" stroke-width="1" opacity=".22"><ellipse cx="210" cy="210" rx="174" ry="72"/><ellipse cx="210" cy="210" rx="174" ry="125"/><ellipse cx="210" cy="210" rx="72" ry="174"/><ellipse cx="210" cy="210" rx="125" ry="174"/><path d="M36 210h348M210 36v348"/></g><circle cx="210" cy="210" r="174" fill="none" stroke="#a8e6db" stroke-opacity=".5"/></svg>
+ <span class="node node-east"></span><span class="node node-west"></span><span class="node node-south"></span>
+ </div>
+ <div class="orbit-label label-east"><i></i> CONNECTED MARKETS <b>24/7</b></div>
+ <div class="orbit-label label-west"><i></i> ONE OPERATING LAYER</div>
+ <div class="hero-coordinate">01°17′S&nbsp; 36°49′E<br><span>NAIROBI · THE STARTING POINT</span></div>
+</div>
+<div class="hero-bottomline"><span>BUILT FOR BUSINESS IN MOTION</span><span>INTELLIGENCE&nbsp; / &nbsp;OPERATIONS&nbsp; / &nbsp;GROWTH</span></div>
+</section>
 <section data-k="1" data-x=".45" data-o=".9"><h2>A message lands.</h2><p>Your customer asks. The chat sits beside their number and order history.</p></section>
 <section class="right" data-k="2" data-x="-.45" data-o=".9"><h2>It becomes a parcel.</h2><p>Turn the chat into an order, reserve the stock and follow it to the door.</p></section>
 <section data-k="3" data-x=".45" data-o=".9"><h2>Every shilling shows.</h2><p>See what’s collected, what’s still owed and what you spent.</p></section>
