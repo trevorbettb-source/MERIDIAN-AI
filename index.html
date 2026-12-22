@@ -100,6 +100,12 @@ nav{gap:18px}nav>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;ju
 .locale-control select{background:#1b1526;color:var(--text);border:1px solid #f4ead955;border-radius:30px;padding:8px 10px;font:12px Figtree,sans-serif;max-width:130px}
 @media(max-width:760px){.tracking-shell{grid-template-columns:1fr}.globe-card{min-height:340px}nav{align-items:flex-start}nav>span{gap:6px}.locale-control{order:3;width:100%;justify-content:flex-end}}
 
+
+/* Detailed interactive hero Earth */
+.hero-globe{background:transparent;box-shadow:none;overflow:visible;touch-action:none;cursor:grab}
+.hero-globe:after{z-index:2}
+#heroEarth{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;border-radius:50%}
+
 /* MERIDIAN signature experience — global network direction */
 :root{--ink:#07111b;--text:#edf4f1;--sand:#c9d8d3;--teal:#74e0cf;--ember:#e7a86f}
 body{background:#07111b;color:#edf4f1}
@@ -196,9 +202,7 @@ button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c
 </div>
 <div class="hero-visual" aria-hidden="true">
  <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
- <div class="hero-globe"><div class="globe-grid"></div><svg viewBox="0 0 420 420" role="presentation"><defs><clipPath id="heroSphere"><circle cx="210" cy="210" r="174"/></clipPath></defs><g clip-path="url(#heroSphere)" fill="#8ed9c6" opacity=".8"><path d="M92 111l24-27 35-12 23 13 4 25-18 17-8 31-24 11-13-18-24-5-16-17zM185 178l28-12 25 14 10 33-14 31-7 39-19 40-21-12-8-41-20-32 7-35zM258 91l39-14 34 20 20 31-15 21-35-8-22 18-28-18-17-27zM290 225l37-7 30 24-12 35-30 9-20-24z" /></g><g clip-path="url(#heroSphere)" fill="none" stroke="#9bd9dc" stroke-width="1" opacity=".22"><ellipse cx="210" cy="210" rx="174" ry="72"/><ellipse cx="210" cy="210" rx="174" ry="125"/><ellipse cx="210" cy="210" rx="72" ry="174"/><ellipse cx="210" cy="210" rx="125" ry="174"/><path d="M36 210h348M210 36v348"/></g><circle cx="210" cy="210" r="174" fill="none" stroke="#a8e6db" stroke-opacity=".5"/></svg>
- <span class="node node-east"></span><span class="node node-west"></span><span class="node node-south"></span>
- </div>
+ <div class="hero-globe"><canvas id="heroEarth" aria-label="Interactive three-dimensional Earth with country borders and trade routes"></canvas></div>
  <div class="orbit-label label-east"><i></i> CONNECTED MARKETS <b>24/7</b></div>
  <div class="orbit-label label-west"><i></i> ONE OPERATING LAYER</div>
  <div class="hero-coordinate">01°17′S&nbsp; 36°49′E<br><span>NAIROBI · THE STARTING POINT</span></div>
@@ -593,6 +597,40 @@ function createRouteGlobe(){
  document.getElementById("replayRoute")?.addEventListener("click",()=>{progress=0;playing=true});
  (function animate(){requestAnimationFrame(animate);if(!calm&&!dragging){globe.rotation.y+=.0008;stars.rotation.y-=.00015}if(playing){progress+=.0008;if(progress>=1){progress=1;playing=false}}dot.position.copy(curve.getPoint(progress));const bar=document.getElementById("routeProgress");if(bar)bar.style.width=(progress*100)+"%";renderer.render(scene,camera)})();
 }
+
+function createHeroGlobe(){
+ const canvas=document.getElementById("heroEarth");if(!canvas||!window.THREE)return;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,0,5.25);
+ scene.add(new THREE.AmbientLight(0xa8d8df,.95));
+ const key=new THREE.DirectionalLight(0xc4fff1,2.0);key.position.set(-3,4,5);scene.add(key);
+ const rim=new THREE.PointLight(0x3b9fba,1.4);rim.position.set(3,-2,-3);scene.add(rim);
+ const earth=new THREE.Group();scene.add(earth);
+ earth.add(new THREE.Mesh(new THREE.SphereGeometry(1.55,96,72),new THREE.MeshPhongMaterial({color:0x123d50,emissive:0x061722,specular:0x4b9b9b,shininess:24})));
+ earth.add(new THREE.Mesh(new THREE.SphereGeometry(1.563,48,32),new THREE.MeshBasicMaterial({color:0x80d9d0,wireframe:true,transparent:true,opacity:.055})));
+ const point=(lat,lon,r=1.575)=>{const a=(90-lat)*Math.PI/180,b=(lon+180)*Math.PI/180;return new THREE.Vector3(r*Math.sin(a)*Math.cos(b),r*Math.cos(a),r*Math.sin(a)*Math.sin(b))};
+ const route=(a,b,color)=>{const p1=point(a[0],a[1]),p2=point(b[0],b[1]),mid=p1.clone().add(p2).multiplyScalar(.5).normalize().multiplyScalar(1.95);const curve=new THREE.QuadraticBezierCurve3(p1,mid,p2);earth.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)),new THREE.LineBasicMaterial({color,transparent:true,opacity:.9})));const marker=new THREE.Mesh(new THREE.SphereGeometry(.035,12,12),new THREE.MeshBasicMaterial({color}));marker.position.copy(p1);earth.add(marker);};
+ route([-1.286,36.817],[51.507,-.128],0xf0c98e);
+ route([-1.286,36.817],[25.2048,55.2708],0x72e1cf);
+ route([-1.286,36.817],[1.3521,103.8198],0x72e1cf);
+ fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r=>{if(!r.ok)throw Error("Map unavailable");return r.json()}).then(topo=>{
+  if(!window.topojson)throw Error("Map converter unavailable");
+  const features=topojson.feature(topo,topo.objects.countries).features;
+  const material=new THREE.LineBasicMaterial({color:0x9ce6d7,transparent:true,opacity:.78});
+  features.forEach(feature=>{
+   const polys=feature.geometry.type==="Polygon"?[feature.geometry.coordinates]:feature.geometry.coordinates;
+   polys.forEach(poly=>poly.forEach(ring=>{const pts=ring.map(([lon,lat])=>point(lat,lon,1.578));if(pts.length>1)earth.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),material));}));
+  });
+ }).catch(e=>console.warn("Hero Earth country data unavailable",e));
+ const resize=()=>{const w=canvas.clientWidth||500,h=canvas.clientHeight||500;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};resize();addEventListener("resize",resize);
+ let drag=false,x=0,y=0;
+ canvas.addEventListener("pointerdown",e=>{drag=true;x=e.clientX;y=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing"});
+ canvas.addEventListener("pointermove",e=>{if(!drag)return;earth.rotation.y+=(e.clientX-x)*.008;earth.rotation.x=Math.max(-1.1,Math.min(1.1,earth.rotation.x+(e.clientY-y)*.008));x=e.clientX;y=e.clientY});
+ const stop=()=>{drag=false;canvas.style.cursor="grab"};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);canvas.addEventListener("lostpointercapture",stop);
+ (function animate(){requestAnimationFrame(animate);if(!drag&&!calm)earth.rotation.y+=.00065;renderer.render(scene,camera)})();
+}
+
+createHeroGlobe();
 createRouteGlobe();
 
 world().catch(e=>console.error(e));
