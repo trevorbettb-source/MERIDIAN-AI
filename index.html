@@ -353,7 +353,7 @@ const LOCALES = [
  {code:"de",label:"Deutsch",currency:"EUR",symbol:"€"},
  {code:"zh",label:"中文",currency:"CNY",symbol:"¥"}
 ];
-const COUNTRY_CURRENCY = {KE:"KES",TZ:"TZS",UG:"UGX",RW:"RWF,NG:"NGN",GH:"GHS",ZA:"ZAR",GB:"GBP",US:"USD",CA:"CAD",AU:"AUD",NZ:"NZD",IN:"INR",JP:"JPY",CN:"CNY",SG:"SGD",AE:"AED",SA:"SAR",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",PT:"EUR",NL:"EUR",BE:"EUR",IE:"EUR",BR:"BRL",MX:"MXN",CH:"CHF",SE:"SEK",NO:"NOK",DK:"DKK",PL:"PLN"};
+const COUNTRY_CURRENCY = {KE:"KES",TZ:"TZS",UG:"UGX",RW:"RWF",NG:"NGN",GH:"GHS",ZA:"ZAR",GB:"GBP",US:"USD",CA:"CAD",AU:"AUD",NZ:"NZD",IN:"INR",JP:"JPY",CN:"CNY",SG:"SGD",AE:"AED",SA:"SAR",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",PT:"EUR",NL:"EUR",BE:"EUR",IE:"EUR",BR:"BRL",MX:"MXN",CH:"CHF",SE:"SEK",NO:"NOK",DK:"DKK",PL:"PLN"};
 function detectRegion(){
  const locale=(navigator.language||"en").split("-");let region=locale[1]?.toUpperCase();
  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
