@@ -403,10 +403,10 @@ const currencyNames = [...new Set(COUNTRY_DATA.map(x=>x[1]).concat(["USD","EUR",
 const countryPick=document.getElementById('countryPick'), currencyPick=document.getElementById('currencyPick');
 const fromCurrency=document.getElementById('fromCurrency'), toCurrency=document.getElementById('toCurrency');
 function fillSelect(el,values,selected){if(!el)return;el.replaceChildren(...values.map(v=>{const o=document.createElement('option');o.value=Array.isArray(v)?v[1]:v;o.textContent=Array.isArray(v)?v[0]+' · '+v[1]:v;o.selected=o.value===selected;return o}))}
-fillSelect(countryPick,COUNTRY_DATA.map(([name,code])=>[name,code]),"KES");
+fillSelect(countryPick,COUNTRY_DATA.map(([name,code])=>[name,name]),"Kenya");
 fillSelect(currencyPick,currencyNames,"KES");fillSelect(fromCurrency,currencyNames,"KES");fillSelect(toCurrency,currencyNames,"USD");
 applyLocationDefaults();
-if(countryPick){countryPick.value="KES";countryPick.addEventListener('change',()=>{const row=COUNTRY_DATA.find(x=>x[1]===countryPick.value);currencyPick.value=row?row[1]:"USD";fromCurrency.value=currencyPick.value;convertNow()})}
+if(countryPick){countryPick.value="Kenya";countryPick.addEventListener('change',()=>{const row=COUNTRY_DATA.find(x=>x[0]===countryPick.value);currencyPick.value=row?row[1]:"USD";fromCurrency.value=currencyPick.value;convertNow()})}
 if(currencyPick)currencyPick.addEventListener('change',()=>{fromCurrency.value=currencyPick.value;convertNow()});
 let exchangeRates=null, rateBase=null;
 async function convertNow(){
