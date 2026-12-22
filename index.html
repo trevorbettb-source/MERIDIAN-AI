@@ -371,7 +371,7 @@ function applyLocationDefaults(){
  if(fromCurrency)fromCurrency.value=detectedCurrency;
  if(navCurrency)navCurrency.addEventListener("change",()=>{if(currencyPick)currencyPick.value=navCurrency.value;if(fromCurrency)fromCurrency.value=navCurrency.value;convertNow()});
 }
-applyLocationDefaults();
+// Location defaults are applied after country and currency controls are initialised.
 languagePick?.addEventListener("change",()=>{document.documentElement.lang=languagePick.value;const names={en:"Language set to English.",sw:"Lugha imewekwa kuwa Kiswahili.",fr:"Langue définie sur le français.",es:"Idioma configurado en español.",pt:"Idioma definido como português.",ar:"تم ضبط اللغة على العربية.",de:"Sprache auf Deutsch eingestellt.",zh:"语言已设置为中文。"};const note=document.getElementById("countryNote");if(note)note.textContent=names[languagePick.value]||"Language preference updated.";});
 \n// Global location, currency converter and commerce journey demos.
 const COUNTRY_DATA = [
@@ -383,6 +383,7 @@ const fromCurrency=document.getElementById('fromCurrency'), toCurrency=document.
 function fillSelect(el,values,selected){if(!el)return;el.replaceChildren(...values.map(v=>{const o=document.createElement('option');o.value=Array.isArray(v)?v[1]:v;o.textContent=Array.isArray(v)?v[0]+' · '+v[1]:v;o.selected=o.value===selected;return o}))}
 fillSelect(countryPick,COUNTRY_DATA.map(([name,code])=>[name,code]),"KES");
 fillSelect(currencyPick,currencyNames,"KES");fillSelect(fromCurrency,currencyNames,"KES");fillSelect(toCurrency,currencyNames,"USD");
+applyLocationDefaults();
 if(countryPick){countryPick.value="KES";countryPick.addEventListener('change',()=>{const row=COUNTRY_DATA.find(x=>x[1]===countryPick.value);currencyPick.value=row?row[1]:"USD";fromCurrency.value=currencyPick.value;convertNow()})}
 if(currencyPick)currencyPick.addEventListener('change',()=>{fromCurrency.value=currencyPick.value;convertNow()});
 let exchangeRates=null, rateBase=null;
