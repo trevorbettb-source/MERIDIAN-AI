@@ -149,7 +149,7 @@ nav{gap:18px}nav>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;ju
  </div>
 </div></section>\n<section id="global" data-k="4" data-x="0" data-o=".45">
 <h2>Commerce has no border.</h2>
-<p>Choose where your business is based. MERIDIAN adapts the currency display for this preview.</p>
+<p>Your region sets the starting language and currency automatically. You can change either setting whenever you like.</p>
 <div class="global-panel">
   <div class="glass">
     <p class="muted">YOUR BUSINESS LOCATION</p>
@@ -358,11 +358,11 @@ function detectRegion(){
  const locale=(navigator.language||"en").split("-");let region=locale[1]?.toUpperCase();
  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
  const zoneMap={"Africa/Nairobi":"KE","Africa/Dar_es_Salaam":"TZ","Africa/Kampala":"UG","Africa/Kigali":"RW","Africa/Lagos":"NG","Africa/Johannesburg":"ZA","Europe/London":"GB","America/New_York":"US","America/Los_Angeles":"US","Asia/Tokyo":"JP","Asia/Kolkata":"IN","Asia/Dubai":"AE"};
- return {region:region||zoneMap[zone]||"US",lang:locale[0]||"en"};
+ return {region:zoneMap[zone]||region||"US",lang:locale[0]||"en"};
 }
 const detected=detectRegion(), detectedCurrency=COUNTRY_CURRENCY[detected.region]||"USD";
 const languagePick=document.getElementById("languagePick"),navCurrency=document.getElementById("navCurrency");
-if(languagePick){languagePick.innerHTML=LOCALES.map(x=>'<option value="'+x.code+'">'+x.label+'</option>').join("");languagePick.value=LOCALES.some(x=>x.code===detected.lang)?detected.lang:(detected.region==="KE"?"sw":"en");}
+if(languagePick){languagePick.innerHTML=LOCALES.map(x=>'<option value="'+x.code+'">'+x.label+'</option>').join("");const regionalLanguage=({KE:"sw",TZ:"sw",RW:"fr",FR:"fr",DE:"de",ES:"es",BR:"pt",PT:"pt",CN:"zh",TW:"zh",AE:"ar",SA:"ar"})[detected.region]||detected.lang;languagePick.value=LOCALES.some(x=>x.code===regionalLanguage)?regionalLanguage:"en";}
 if(navCurrency){const codes=[...new Set(Object.values(COUNTRY_CURRENCY))].sort();navCurrency.innerHTML=codes.map(x=>'<option value="'+x+'">'+x+'</option>').join("");navCurrency.value=detectedCurrency;}
 function applyLocationDefaults(){
  const country=COUNTRY_DATA.find(x=>x[1]===detectedCurrency)||COUNTRY_DATA.find(x=>x[0]==="Kenya");
