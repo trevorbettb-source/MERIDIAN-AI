@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MERIDIAN — Commerce, in rhythm</title>
+<meta name="claude:search" content="A 3D website for MERIDIAN, an early commerce workspace for shops that sell through chats. Glowing WebGL particles morph from a globe into a chat bubble, parcel, coin and wordmark as you scroll. Includes a playable sample shop counter, a live simulated trading pipeline, a command menu, a dawn-to-night sky with a clock, and optional generative music.">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#110d17;--text:#f4ead9;--sand:#f2c785;--ember:#ff6a3d;--teal:#4fd6c0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:var(--ink)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font:17px/1.6 Figtree,sans-serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative}
+section{min-height:100vh;min-height:100svh;padding:12vh 7vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px}
+section.right{align-items:flex-end}
+h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.02;text-shadow:0 0 30px var(--ink)}
+h1{font-size:clamp(52px,9.5vw,150px)}h2{font-size:clamp(38px,6vw,92px);max-width:11ch}
+section>p{max-width:36ch;text-shadow:0 0 12px var(--ink),0 0 4px var(--ink)}
+.ln{display:block;white-space:nowrap}h1 i{font-style:normal;display:inline-block;animation:in 1s var(--d) both paused cubic-bezier(.2,.8,.2,1)}
+.go h1 i{animation-play-state:running}@keyframes in{from{opacity:0;transform:translateY(60%) rotateX(-90deg)}}
+button,.btn{font:600 16px Figtree,sans-serif;color:var(--ink);background:var(--sand);border:0;border-radius:40px;padding:13px 24px;cursor:pointer;text-decoration:none;transition:box-shadow .3s,background .3s}
+button:hover,.btn:hover{background:var(--teal);box-shadow:0 0 34px var(--teal)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+nav{position:fixed;z-index:3;top:env(safe-area-inset-top,0);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw}
+nav b{font:22px Gloock,serif;letter-spacing:.14em}nav button{background:#110d17cc;color:var(--text);border:1px solid #f4ead955;padding:8px 16px}
+.glass{background:#1b1526cc;backdrop-filter:blur(14px);border:1px solid #f4ead922;border-radius:24px;padding:24px}
+.console{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;width:min(980px,100%)}
+#log{height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+#log p{background:#f4ead918;padding:9px 15px;border-radius:16px;align-self:flex-start}#log .me{background:var(--ember);color:var(--ink);align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:13px;padding:8px 14px}
+#stock{display:block;font:90px/1.1 Gloock,serif;color:var(--teal)}ul{list-style:none;padding:12px 0;font-size:14px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;width:100%}
+.room{min-height:200px;transition:transform .15s;background:radial-gradient(circle at var(--x,50%) var(--y,0),#ff6a3d40,transparent 60%),#1b1526cc}
+.room h3{font-size:34px;margin-bottom:10px}
+details{width:min(760px,100%);border-bottom:1px solid #f4ead933;padding:18px 0}summary{cursor:pointer;font:26px/1.2 Gloock,serif}details p{padding-top:10px}
+#end{justify-content:flex-end;align-items:center;text-align:center}
+#cur{position:fixed;z-index:4;left:0;top:0;width:38px;height:38px;margin:-19px;border:1px solid var(--sand);border-radius:50%;pointer-events:none;display:none}
+#load{position:fixed;inset:0;z-index:9;background:var(--ink);display:grid;place-content:center;font:13vw Gloock,serif;color:var(--sand);transition:clip-path .9s cubic-bezier(.8,0,.2,1),visibility 0s .9s;clip-path:circle(150%)}
+#load.off{clip-path:circle(0);visibility:hidden}
+#engine{justify-content:center}.engine{width:min(1000px,100%)}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font-size:14px}.stats b{display:block;font:30px Gloock,serif;color:var(--sand)}#sim{display:block;width:100%;height:270px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}#feed{min-height:100px}
+#clock{position:fixed;z-index:3;left:5vw;bottom:calc(12px + env(safe-area-inset-bottom,0px));font:22px Gloock,serif;color:var(--sand)}
+dialog{margin:15vh auto auto;width:min(480px,92vw);background:#1b1526;color:var(--text);border:1px solid #f4ead944;border-radius:20px;padding:16px}dialog::backdrop{background:#110d17bb;backdrop-filter:blur(6px)}dialog input{width:100%;background:none;color:inherit;border:0;border-bottom:1px solid #f4ead944;padding:10px;font:inherit}#cmds{display:grid;gap:4px;margin-top:10px}#cmds button{background:none;color:var(--text);text-align:left;border-radius:10px}#cmds button:hover,#cmds button:focus{background:#f4ead922;box-shadow:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 90% at var(--sx,5%) var(--sy,100%),var(--sky,#7a343e),transparent 70%)}
+.mq{overflow:hidden;white-space:nowrap;font:11vw/1.15 Gloock,serif;padding:6vh 0;color:var(--sand)}.mq div:last-child{color:transparent;-webkit-text-stroke:1px var(--text)}
+h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,translate 1s}h2.in{opacity:1;filter:none;translate:0}
+#orders{max-height:170px;overflow:auto}#orders button{font-size:13px;padding:7px 14px;margin:3px 0}#ask{display:flex;gap:8px;margin-top:12px}#ask input,#shop{min-width:0;background:#1b1526cc;color:var(--text);border:1px solid #f4ead955;border-radius:40px;padding:11px 18px;font:inherit}#ask input{flex:1}#shop{width:min(360px,90vw);text-align:center}
+@media(pointer:fine){#cur{display:block}}
+@media(max-width:760px){section{justify-content:flex-end;padding:90px 6vw 8vh}section.right{align-items:flex-start}#counter,#rooms,#faq{justify-content:center}#end{justify-content:flex-end}.console{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#cur{display:none}}
+</style>
+</head>
+<body>
+<div id="load" aria-hidden="true"><span id="pct">0%</span></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="cur"></div>
+<div id="clock" aria-hidden="true">06:40</div>
+<dialog id="pal" aria-label="Commands"><input id="q" placeholder="Type a command" aria-label="Type a command"><div id="cmds"></div></dialog>
+<nav><b>MERIDIAN</b><span><a class="btn" href="app.html?signin=1" style="padding:8px 16px;font-size:14px">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
+<main>
+<section data-k="0" data-x=".45" data-o=".9"><h1 aria-label="Commerce, in rhythm."></h1><p>The workspace for independent shops that sell through conversations.</p><p>Press and hold an empty spot to gather the particles, then let go.</p><a class="btn" href="#counter">Try the counter</a><a class="btn" href="app.html?signin=1">Open your workspace</a></section>
+<section data-k="1" data-x=".45" data-o=".9"><h2>A message lands.</h2><p>Your customer asks. The chat sits beside their number and order history.</p></section>
+<section class="right" data-k="2" data-x="-.45" data-o=".9"><h2>It becomes a parcel.</h2><p>Turn the chat into an order, reserve the stock and follow it to the door.</p></section>
+<section data-k="3" data-x=".45" data-o=".9"><h2>Every shilling shows.</h2><p>See what’s collected, what’s still owed and what you spent.</p></section>
+<div class="mq" aria-hidden="true"><div></div><div></div></div>
+<section id="counter" data-k="4" data-x="0" data-o=".4">
+<h2>Your turn.</h2><p>A scripted preview with sample stock. Nothing leaves this page.</p>
+<div class="console">
+<div class="glass"><div id="log" aria-live="polite"><p>Hi! I love the linen co-ord.</p></div>
+<div class="chips"><button data-q="0">Is sand available?</button><button data-q="1">Deliver to Westlands?</button><button data-q="2">How much is the tote?</button></div><form id="ask"><input id="askin" placeholder="Or type your own question" aria-label="Ask the sample shop" autocomplete="off"><button>Send</button></form></div>
+<div class="glass">Linen co-ord, Sand<span id="stock">4</span><p>in stock at KES 6,800</p><br><button id="order">Create order</button><ul id="orders" aria-live="polite"></ul>Order value: <b id="total">KES 0</b><p>Collected: <b id="got">KES 0</b></p><p>Tap an order to mark it paid, then delivered.</p></div>
+</div>
+</section>
+<section id="engine" data-k="4" data-x="0" data-o=".22"><h2>The engine room.</h2><p>A simulated trading day. These figures are fictional and never touch your business data.</p>
+<div class="engine glass">
+<div class="stats"><div><b id="sc">0</b>chats</div><div><b id="so">0</b>orders</div><div><b id="sk">KES 0</b>collected</div><div><b id="sw">KES 0</b>still owed</div><div><b id="sm">0</b>missed sales</div></div>
+<canvas id="sim" role="img" aria-label="Chats flowing into orders, payments and deliveries"></canvas>
+<div class="controls"><button id="pause">Pause</button><button id="rush">Rush hour</button><button id="restock">Restock</button><label>Speed <input id="speed" type="range" min=".5" max="4" step=".5" value="1"></label></div>
+<p id="ss">Stock: 12 co-ords, 20 totes</p><ul id="feed"></ul>
+</div></section>
+<section id="rooms" data-k="4" data-x="0" data-o=".35"><h2>Six rooms, one house.</h2>
+<div class="rooms">
+<article class="glass room"><h3>Inbox</h3><p>Conversations with customer details close at hand.</p></article>
+<article class="glass room"><h3>Orders</h3><p>From awaiting payment to delivered.</p></article>
+<article class="glass room"><h3>Products</h3><p>Prices, stock and low-stock warnings.</p></article>
+<article class="glass room"><h3>Customers</h3><p>A directory of the people who buy from you.</p></article>
+<article class="glass room"><h3>Finance</h3><p>Money in, money owed and expenses.</p></article>
+<article class="glass room"><h3>Assistant</h3><p>A sales helper preview with scripted replies.</p></article>
+</div></section>
+<section id="faq" data-k="4" data-x="0" data-o=".35"><h2>Before you ask.</h2>
+<details><summary>Is it connected to WhatsApp or M-Pesa?</summary><p>Not yet. MERIDIAN is an early prototype and the chats here are samples.</p></details>
+<details><summary>Should I enter real customer details?</summary><p>Please don’t while it’s still a prototype.</p></details>
+</section>
+<section id="end" data-k="5" data-x="0" data-o="1"><p>Sell at your own pace.</p><input id="shop" maxlength="18" placeholder="Type your shop’s name" aria-label="Type your shop’s name"><a class="btn" href="#counter">Run the counter again</a></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ac,burst=0,px=-999,py=-999;
+function note(i,vol=.12,mul=1){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='triangle';o.frequency.value=[262,294,330,392,440,523][i%6]*mul;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.9);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.9)}
+$('#snd').onclick=e=>{if(ac){ac.close();ac=null}else ac=new(window.AudioContext||window.webkitAudioContext)();e.target.textContent=ac?'Sound on':'Sound off';note(0)};
+$('h1').innerHTML=['Commerce,','in rhythm.'].map((w,j)=>'<span class="ln" aria-hidden="true">'+[...w].map((c,i)=>`<i style="--d:${j*.25+i*.04}s">${c===' '?'&nbsp;':c}</i>`).join('')+'</span>').join('');
+let pc=0;const li=setInterval(()=>{pc+=4;$('#pct').textContent=pc+'%';if(pc>=100){clearInterval(li);$('#load').classList.add('off');document.body.classList.add('go')}},35);
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY});
+let cx=0,cy=0;(function ring(){cx+=(px-cx)*.18;cy+=(py-cy)*.18;$('#cur').style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(ring)})();
+$$('.room').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--x',x*100+'%');c.style.setProperty('--y',y*100+'%');if(!calm)c.style.transform=`perspective(700px) rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*14}deg)`};c.onpointerleave=()=>c.style.transform=''});
+let stock=4,count=0,got=0;
+const say=(t,me)=>{const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('#log').append(p);$('#log').scrollTop=1e5};
+const answer=k=>[stock?`Yes. The sample catalogue shows ${stock} in Sand.`:'Sand is sold out in this sample.','Sample policy: Nairobi deliveries usually take 1–2 business days.','The sample Everyday Tote is KES 2,400.'][k]||'This preview only knows stock, delivery and the tote’s price. Try one of those.';
+const ask=(t,k)=>{say(t,1);setTimeout(()=>{say(answer(k));note(2);burst=.25},450)};
+$$('[data-q]').forEach(b=>b.onclick=()=>ask(b.textContent,+b.dataset.q));
+$('#ask').onsubmit=e=>{e.preventDefault();const t=$('#askin').value.trim();if(!t)return;$('#askin').value='';ask(t,/deliver|ship|westlands/i.test(t)?1:/tote|how much|price|cost/i.test(t)?2:/stock|available|sand|linen|size/i.test(t)?0:-1)};
+$('#order').onclick=e=>{if(!stock)return;stock--;count++;$('#stock').textContent=stock;$('#total').textContent='KES '+(count*6800).toLocaleString('en-KE');const l=document.createElement('li'),b=document.createElement('button'),n=count;let st=0;b.textContent=`Order ${n}: awaiting payment`;b.onclick=()=>{st++;if(st===1)got+=6800;b.textContent=`Order ${n}: ${st===1?'paid':'delivered'}`;b.disabled=st>1;$('#got').textContent='KES '+got.toLocaleString('en-KE');burst=.6;note(n+st)};l.append(b);$('#orders').prepend(l);burst=1;note(count+2);if(!stock){e.target.disabled=true;e.target.textContent='Sold out'}};
+
+async function world(){
+if(!window.THREE)return;
+await document.fonts.load('190px Gloock').catch(()=>{});
+const ren=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true}),pr=Math.min(devicePixelRatio,2);ren.setPixelRatio(pr);
+const N=innerWidth<760?9000:24000,R=Math.random,TAU=Math.PI*2;
+const attr=(fn,n=3)=>{const a=new Float32Array(N*n);for(let i=0;i<N;i++)a.set(fn(i),i*n);return new THREE.BufferAttribute(a,n)};
+function draw(w,h,W,paint){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=g.strokeStyle='#fff';g.textAlign='center';g.textBaseline='middle';paint(g);const d=g.getImageData(0,0,w,h).data,pts=[];for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>128)pts.push([x,y]);return()=>{const p=pts[R()*pts.length|0];return[(p[0]+R()*2-w/2)*W/w,-(p[1]+R()*2-h/2)*W/w,(R()-.5)*.35]}}
+const globe=i=>{const a=R()*TAU;if(i%6==0)return[3*Math.cos(a),.9*Math.cos(a)+R()*.04,3*Math.sin(a)*.7];const lo=(R()*12|0)/12*Math.PI,la=Math.acos(2*R()-1),t=i%3?a:la,l=i%3?lo:a;return[2.1*Math.sin(t)*Math.cos(l),2.1*Math.cos(t),2.1*Math.sin(t)*Math.sin(l)]};
+const box=()=>{const p=[R()*2-1,R()*2-1,R()*2-1],k=R()*3|0;p[k]=R()<.5?-1:1;if(R()<.5)p[(k+1)%3]=R()<.5?-1:1;return p.map(v=>v*1.45)};
+const bubble=draw(512,512,4.8,g=>{g.lineWidth=28;g.lineJoin='round';g.beginPath();g.moveTo(100,80);g.arcTo(470,80,470,370,70);g.arcTo(470,370,40,370,70);g.lineTo(190,370);g.lineTo(90,460);g.lineTo(105,370);g.arcTo(40,370,40,80,65);g.arcTo(40,80,470,80,65);g.closePath();g.stroke();[150,255,360].forEach(x=>{g.beginPath();g.arc(x,225,34,0,TAU);g.fill()})});
+const coin=draw(512,512,4.6,g=>{[[230,26],[190,8]].forEach(([r,w])=>{g.lineWidth=w;g.beginPath();g.arc(256,256,r,0,TAU);g.stroke()});g.font='150px Gloock,Georgia';g.fillText('KES',256,265)});
+const word=draw(1200,240,10,g=>{g.font='200px Gloock,Georgia';g.fillText('MERIDIAN',600,125,1180)});
+const geo=new THREE.BufferGeometry();
+[['position',globe],['b',bubble],['c',box],['d',coin],['e',()=>[(R()-.5)*16,-2.2,(R()-.5)*8]],['f',word]].forEach(([n,fn])=>geo.setAttribute(n,attr(fn)));
+geo.setAttribute('r',attr(()=>[R()],1));
+$('#shop').oninput=e=>{const t=e.target.value.trim()||'MERIDIAN';try{const fn=draw(1200,240,10,g=>{g.font='200px Gloock,Georgia';g.fillText(t,600,125,1180)}),a=geo.attributes.f;for(let i=0;i<N;i++)a.array.set(fn(i),i*3);a.needsUpdate=true;burst=.5}catch(err){}};
+const U={};'T t B S X Y M P O I Z'.split(' ').forEach(k=>U[k]={value:0});U.m={value:new THREE.Vector2(99,99)};U.P.value=pr;U.M.value=calm?0:1;U.I.value=calm?0:1;
+const pts=new THREE.Points(geo,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+vertexShader:`attribute vec3 b,c,d,e,f;attribute float r;uniform float T,t,B,S,X,Y,M,P,I,Z;uniform vec2 m;varying float v;
+vec3 ry(vec3 p,float a){float s=sin(a),k=cos(a);return vec3(k*p.x+s*p.z,p.y,k*p.z-s*p.x);}
+void main(){vec3 q=ry(c,t*.45);q=vec3(q.x,q.y*.9-q.z*.43,q.y*.43+q.z*.9);vec3 w=e;w.y+=sin(w.x*1.3+t*1.8)*cos(w.z*1.2+t)*.55;
+vec3 p=mix(ry(position,t*.25),ry(b,sin(t*.6)*.3),clamp(T,0.,1.));p=mix(p,q,clamp(T-1.,0.,1.));p=mix(p,ry(d,sin(t*.8)*.6),clamp(T-2.,0.,1.));p=mix(p,w,clamp(T-3.,0.,1.));p=mix(p,f,clamp(T-4.,0.,1.));
+vec3 n=vec3(sin(r*91.),cos(r*53.),sin(r*27.));p+=n*(abs(sin(T*3.14159))*1.6+B*2.5)*r*M;p+=n*.03*sin(t*2.+r*40.)*M;
+p+=n*I*I*12.*(.3+r);p*=S*(1.-Z*.6);p.x+=X;p.y+=Y;vec2 g=p.xy-m;float l=length(g);p.xy+=g/(l+.001)*max(0.,1.-l)*.8*M;
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(2.6+r*4.6)*P*(9./-mv.z);v=r;}`,
+fragmentShader:`uniform float O;varying float v;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;vec3 s=vec3(.95,.78,.52);vec3 k=v<.6?mix(vec3(1.,.42,.24),s,v/.6):mix(s,vec3(.31,.84,.75),(v-.6)/.4);gl_FragColor=vec4(k,(exp(-d*d*45.)+.18*smoothstep(.5,0.,d))*O);}`}));
+pts.frustumCulled=false;const scene=new THREE.Scene();scene.add(pts);
+const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=9;
+const H=3.73;let W;const size=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();W=H*cam.aspect};size();addEventListener('resize',size);
+const S=$$('[data-k]');let last=0;
+(function frame(ms=0){
+const mid=scrollY+innerHeight/2,C=S.map(s=>s.offsetTop+s.offsetHeight/2);let i=0;while(i<S.length-2&&mid>C[i+1])i++;
+let f=Math.min(1,Math.max(0,(mid-C[i])/(C[i+1]-C[i])));f=f*f*(3-2*f);
+const L=a=>S[i].dataset[a]*(1-f)+S[i+1].dataset[a]*f,k=L('k'),mob=cam.aspect<.9;
+U.T.value+=(k-U.T.value)*.08;const wd=Math.min(1,Math.max(0,U.T.value-4));
+U.S.value=Math.min(1,W*1.7/4.8)*(1-wd)+Math.min(1.2,W*1.85/10)*wd;
+U.X.value+=((mob?0:L('x')*W)-U.X.value)*.06;
+U.Y.value+=((mob?1.2*(1-wd):0)-U.Y.value)*.06;
+U.Z.value+=((hold?1:0)-U.Z.value)*.06;U.O.value=L('o');U.t.value=(calm?0:ms/1000)+spin;
+const step=Math.round(k);if(step!==last){last=step;burst=.3;note(step)}
+if(document.body.classList.contains('go'))U.I.value*=.955;U.B.value=(burst*=.93)+Math.min(.3,vel*.003);U.m.value.set((px/innerWidth*2-1)*W,(1-py/innerHeight*2)*H);
+ren.render(scene,cam);requestAnimationFrame(frame)})();
+}
+let spin=0,hold=false;
+['pointerup','pointercancel'].forEach(v=>addEventListener(v,()=>{if(hold){hold=false;burst=.9}}));
+addEventListener('pointermove',e=>{if(e.buttons&&!e.target.closest('input'))spin+=e.movementX*.012});
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,summary,input,.glass,dialog')){hold=true;note(Math.random()*6|0)}});
+addEventListener('scroll',()=>{const p=Math.min(1,scrollY/Math.max(1,document.body.scrollHeight-innerHeight)),m=400+Math.round(p*710);$('#clock').textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},{passive:true});
+const go=id=>$(id).scrollIntoView({behavior:calm?'auto':'smooth'});
+const CMD=[['Go to the counter',()=>go('#counter')],['Create a sample order',()=>{go('#counter');$('#order').click()}],['Watch the engine room',()=>go('#engine')],['Start rush hour',()=>{go('#engine');$('#rush').click()}],['See the six rooms',()=>go('#rooms')],['Turn sound on or off',()=>$('#snd').click()],['Back to sunrise',()=>scrollTo({top:0})]];
+const pal=$('#pal'),q=$('#q');
+const list=()=>$('#cmds').replaceChildren(...CMD.filter(c=>c[0].toLowerCase().includes(q.value.toLowerCase())).map(c=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{pal.close();c[1]()};return b}));
+const menu=()=>{if(pal.open)return pal.close();q.value='';list();pal.showModal()};
+$('#kbtn').onclick=menu;q.oninput=list;
+q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#cmds button')?.click()}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();menu()}});
+const cv=$('#sim'),g=cv.getContext('2d'),P=[['Linen co-ord',6800,'#ff6a3d'],['Everyday Tote',2400,'#4fd6c0']];
+let jobs=[],stk=[12,20],chats=0,orders=0,paid=0,owed=0,missed=0,acc=0,rush=0,run=!calm,seen=false,prev=0,hist=[0],ht=0;
+const kes=n=>'KES '+n.toLocaleString('en-KE');
+const log=t=>{const l=document.createElement('li');l.textContent=t;$('#feed').prepend(l);if($('#feed').children.length>3)$('#feed').lastChild.remove()};
+const stats=()=>{$('#sc').textContent=chats;$('#so').textContent=orders;$('#sk').textContent=kes(paid);$('#sw').textContent=kes(owed);$('#sm').textContent=missed;$('#ss').textContent=`Stock: ${stk[0]} co-ords, ${stk[1]} totes`};
+const label=()=>$('#pause').textContent=run?'Pause':'Play';label();
+$('#pause').onclick=()=>{run=!run;label()};
+$('#rush').onclick=()=>{rush=8;run=true;label();log('Rush hour started')};
+$('#restock').onclick=()=>{stk[0]+=10;stk[1]+=10;stats();log('Restocked 10 of each')};
+function step(j,s){const [name,price]=P[j.p];
+if(s===1){if(Math.random()<.25)j.dead=1;else if(!stk[j.p]){missed++;j.dead=1;log(name+' sold out, sale missed')}else{stk[j.p]--;orders++;log('New order: '+name)}}
+else if(s===2){if(Math.random()<.15){owed+=price;j.dead=1;log(kes(price)+' still owed')}else paid+=price}
+else j.dead=2;stats()}
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);
+(function sim(ms=0){requestAnimationFrame(sim);const dt=Math.min(.05,(ms-prev)/1000);prev=ms;if(!seen)return;
+const w=cv.clientWidth,r=Math.min(devicePixelRatio,2),v=+$('#speed').value,X=t=>30+t*(w-60)/3,Y=(j,t)=>80+Math.sin(t*Math.PI)*j.o*45+j.f*60;
+if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=270*r}
+g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,270);
+if(run){rush=Math.max(0,rush-dt);acc+=dt*v*(rush?5:1.4);
+while(acc>1){acc--;chats++;jobs.push({t:0,p:Math.random()<.4?0:1,o:Math.random()*2-1,f:0});stats()}
+for(const j of jobs){if(j.dead===1){j.f+=dt*v;continue}const a=j.t|0;j.t=Math.min(3,j.t+dt*v*.55);if((j.t|0)>a)step(j,j.t|0)}
+jobs=jobs.filter(j=>j.dead!==2&&j.f<1);
+if((ht+=dt*v)>.6){ht=0;hist.push(paid);if(hist.length>60)hist.shift()}}
+g.strokeStyle='#f4ead944';g.textAlign='center';g.font='14px Figtree';
+['Chat','Order','Paid','Delivered'].forEach((n,k)=>{g.beginPath();g.arc(X(k),80,20,0,7);g.stroke();g.fillStyle='#f4ead9';g.fillText(n,X(k),140)});
+for(const j of jobs){g.fillStyle=P[j.p][2];for(let n=0;n<6;n++){const t=Math.max(0,j.t-n*.035);g.globalAlpha=Math.max(0,1-j.f)*(1-n/6);g.beginPath();g.arc(X(t),Y(j,t),4.5-n*.6,0,7);g.fill()}}
+g.globalAlpha=1;g.textAlign='left';g.fillStyle=g.strokeStyle='#f2c785';g.fillText('Money collected over time',30,162);
+const max=Math.max(1,paid);g.lineWidth=2;g.beginPath();hist.forEach((n,k)=>g.lineTo(30+k*(w-60)/59,260-n/max*85));g.stroke();g.lineWidth=1})();
+const SK=[[122,52,62],[52,74,112],[126,98,38],[140,56,32],[38,32,92]];
+function sky(){const p=Math.min(1,scrollY/Math.max(1,document.body.scrollHeight-innerHeight)),a=p*4,i=Math.min(3,a|0),c=SK[i].map((v,k)=>Math.round(v+(SK[i+1][k]-v)*(a-i))),s=document.body.style;s.setProperty('--sky',`rgb(${c})`);s.setProperty('--sx',5+90*p+'%');s.setProperty('--sy',100-92*Math.sin(Math.PI*p)+'%')}
+addEventListener('scroll',sky,{passive:true});sky();
+const rows=$$('.mq div');rows.forEach(r=>r.innerHTML='<span>Chat. Order. Paid. Delivered.&nbsp;</span>'.repeat(5));
+let vel=0,ly=scrollY,sk=0;
+(function kin(){const d=scrollY-ly;ly=scrollY;vel=calm?0:Math.abs(d);sk+=(Math.max(-14,Math.min(14,d*.3))-sk)*.1;if(!calm)rows.forEach((r,i)=>{const w=r.firstChild.offsetWidth||1,x=(scrollY*.35)%w;r.style.transform=`translateX(${i?x-w:-x}px) skewX(${-sk}deg)`});requestAnimationFrame(kin)})();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.2});$$('h2').forEach(h=>io.observe(h));
+if(!calm)$$('.btn,#order,#rush').forEach(b=>{b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.25}px ${(e.clientY-r.top-r.height/2)*.35}px`};b.onpointerleave=()=>b.style.translate=''});
+let beat=0;setInterval(()=>{if(!ac)return;const s=[0,2,4,2,5,4,3,1][beat++%8];note(s,.04,.5);if(beat%2===0)note((s+2)%6,.025,2);burst=Math.max(burst,beat%4===1?.22:.08)},420);
+world().catch(e=>console.error(e));
+</script>
+</body>
+</html>
