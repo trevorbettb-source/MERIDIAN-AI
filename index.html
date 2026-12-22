@@ -71,6 +71,34 @@ h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,
 .legal-note{font-size:13px;color:#c8bdaf;max-width:70ch}
 @media(max-width:760px){.global-panel{grid-template-columns:1fr}.waitlist form{grid-template-columns:1fr}.route{gap:5px}.route-step{font-size:11px}.route-step strong{font-size:13px}}
 
+
+/* Global commerce experience */
+nav{gap:18px}nav>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#hero-kicker{font:11px Figtree,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--teal)}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-actions .btn:nth-child(2){background:transparent;color:var(--text);border:1px solid #f4ead966}
+#tracking{padding-top:110px}
+.tracking-shell{width:min(1180px,100%);display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch}
+.globe-card{position:relative;min-height:460px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#183e4a 0%,#101b2b 42%,#11101a 78%);border:1px solid #f4ead922;border-radius:26px}
+#routeGlobe{position:absolute;inset:0;width:100%;height:100%}
+.globe-caption{position:absolute;left:22px;top:20px;z-index:1;font-size:11px;letter-spacing:.18em;color:#b9d8d3}
+.globe-legend{position:absolute;left:22px;bottom:20px;z-index:1;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#d5d9d8}
+.globe-legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:7px;box-shadow:0 0 12px var(--teal)}
+.globe-legend span:last-child:before{background:var(--sand);box-shadow:0 0 12px var(--sand)}
+.tracking-info{display:flex;flex-direction:column;gap:14px}
+.tracking-info .glass{flex:1}
+.track-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.track-status{font-size:11px;letter-spacing:.12em;color:var(--teal);text-transform:uppercase}
+.track-number{font:24px Gloock,serif;margin:14px 0}
+.track-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.track-meta small{display:block;color:#c8bdaf;font-size:11px;margin-bottom:4px}
+.track-meta strong{font-size:14px;font-weight:600}
+.track-line{height:2px;background:#f4ead922;margin:20px 0;position:relative}
+.track-line span{display:block;height:2px;width:68%;background:linear-gradient(90deg,var(--teal),var(--sand));position:relative}
+.track-line span:after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--sand);box-shadow:0 0 18px var(--sand)}
+.locale-control{display:flex;gap:8px;align-items:center}
+.locale-control select{background:#1b1526;color:var(--text);border:1px solid #f4ead955;border-radius:30px;padding:8px 10px;font:12px Figtree,sans-serif;max-width:130px}
+@media(max-width:760px){.tracking-shell{grid-template-columns:1fr}.globe-card{min-height:340px}nav{align-items:flex-start}nav>span{gap:6px}.locale-control{order:3;width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -79,9 +107,9 @@ h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,
 <div id="cur"></div>
 <div id="clock" aria-hidden="true">06:40</div>
 <dialog id="pal" aria-label="Commands"><input id="q" placeholder="Type a command" aria-label="Type a command"><div id="cmds"></div></dialog>
-<nav><b>MERIDIAN</b><span><a class="btn" href="#global" style="padding:8px 14px;font-size:13px">Global</a> <a class="btn" href="#about" style="padding:8px 14px;font-size:13px">About</a> <a class="btn" href="app.html?signin=1" style="padding:8px 16px;font-size:14px">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
+<nav><b>MERIDIAN</b><span><div class="locale-control"><select id="languagePick" aria-label="Language"></select><select id="navCurrency" aria-label="Currency"></select></div><a class="btn" href="#tracking" style="padding:8px 14px;font-size:13px">Track</a><a class="btn" href="#global" style="padding:8px 14px;font-size:13px">Global</a> <a class="btn" href="#about" style="padding:8px 14px;font-size:13px">About</a> <a class="btn" href="app.html?signin=1" style="padding:8px 16px;font-size:14px">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
 <main>
-<section data-k="0" data-x=".45" data-o=".9"><h1 aria-label="Commerce, in rhythm."></h1><p>The workspace for independent shops that sell through conversations.</p><p>Press and hold an empty spot to gather the particles, then let go.</p><a class="btn" href="#counter">Try the counter</a><a class="btn" href="app.html?signin=1">Open your workspace</a></section>
+<section data-k="0" data-x=".45" data-o=".9"><div id="hero-kicker">A new rhythm for global commerce</div><h1 aria-label="Commerce, in rhythm."></h1><p>The world is your marketplace. MERIDIAN brings every conversation, order and delivery into one connected experience.</p><div class="hero-actions"><a class="btn" href="#tracking">Follow a parcel ↗</a><a class="btn" href="app.html?signin=1">Open your workspace</a></div><p class="muted">One connected view. From first message to front door.</p></section>
 <section data-k="1" data-x=".45" data-o=".9"><h2>A message lands.</h2><p>Your customer asks. The chat sits beside their number and order history.</p></section>
 <section class="right" data-k="2" data-x="-.45" data-o=".9"><h2>It becomes a parcel.</h2><p>Turn the chat into an order, reserve the stock and follow it to the door.</p></section>
 <section data-k="3" data-x=".45" data-o=".9"><h2>Every shilling shows.</h2><p>See what’s collected, what’s still owed and what you spent.</p></section>
@@ -111,7 +139,15 @@ h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,
 <article class="glass room"><h3>Assistant</h3><p>A sales helper preview with scripted replies.</p></article>
 </div></section>
 
-<section id="global" data-k="4" data-x="0" data-o=".45">
+<section id="tracking" data-k="4" data-x="0" data-o=".55">
+<h2>Every order has a destination.</h2><p>From the seller's hands to the buyer's door. Follow the journey across the world.</p>
+<div class="tracking-shell">
+ <div class="globe-card"><div class="globe-caption">MERIDIAN GLOBAL ROUTE · LIVE DEMO</div><canvas id="routeGlobe" aria-label="3D globe showing a parcel route from Nairobi to London"></canvas><div class="globe-legend"><span>Origin · Nairobi</span><span>Destination · London</span></div></div>
+ <div class="tracking-info">
+  <div class="glass"><div class="track-top"><span class="track-status">● In transit</span><span class="muted">DEMO SHIPMENT</span></div><div class="track-number">MDN · 2048 · 0912</div><p>Your parcel is moving across the route. Watch its position travel towards the buyer.</p><div class="track-line"><span id="routeProgress"></span></div><div class="track-meta"><div><small>FROM</small><strong>Nairobi, Kenya</strong></div><div><small>TO</small><strong>London, United Kingdom</strong></div><div><small>ESTIMATED ARRIVAL</small><strong>Tomorrow · 14:30</strong></div><div><small>LAST UPDATE</small><strong id="routeUpdate">Just now</strong></div></div><button id="replayRoute" type="button">Replay journey ↗</button></div>
+  <div class="glass"><div class="track-status">JOURNEY ACTIVITY</div><div class="route"><div class="route-step"><strong>Confirmed</strong>Order received</div><div class="route-step"><strong>Packed</strong>Ready to ship</div><div class="route-step"><strong>In transit</strong>Cross-border</div><div class="route-step"><strong>Delivered</strong>Buyer's door</div></div><p class="muted">Illustrative shipment. Real-time tracking will connect to courier partners when integrated.</p></div>
+ </div>
+</div></section>\n<section id="global" data-k="4" data-x="0" data-o=".45">
 <h2>Commerce has no border.</h2>
 <p>Choose where your business is based. MERIDIAN adapts the currency display for this preview.</p>
 <div class="global-panel">
@@ -305,7 +341,39 @@ const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('i
 if(!calm)$$('.btn,#order,#rush').forEach(b=>{b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.25}px ${(e.clientY-r.top-r.height/2)*.35}px`};b.onpointerleave=()=>b.style.translate=''});
 let beat=0;setInterval(()=>{if(!ac)return;const s=[0,2,4,2,5,4,3,1][beat++%8];note(s,.04,.5);if(beat%2===0)note((s+2)%6,.025,2);burst=Math.max(burst,beat%4===1?.22:.08)},420);
 
-// Global location, currency converter and commerce journey demos.
+
+// Location-aware language and currency defaults. Visitors can always override them.
+const LOCALES = [
+ {code:"en",label:"English",currency:"USD",symbol:"$"},
+ {code:"sw",label:"Kiswahili",currency:"KES",symbol:"KSh"},
+ {code:"fr",label:"Français",currency:"EUR",symbol:"€"},
+ {code:"es",label:"Español",currency:"EUR",symbol:"€"},
+ {code:"pt",label:"Português",currency:"BRL",symbol:"R$"},
+ {code:"ar",label:"العربية",currency:"AED",symbol:"د.إ"},
+ {code:"de",label:"Deutsch",currency:"EUR",symbol:"€"},
+ {code:"zh",label:"中文",currency:"CNY",symbol:"¥"}
+];
+const COUNTRY_CURRENCY = {KE:"KES",TZ:"TZS",UG:"UGX",RW:"RWF,NG:"NGN",GH:"GHS",ZA:"ZAR",GB:"GBP",US:"USD",CA:"CAD",AU:"AUD",NZ:"NZD",IN:"INR",JP:"JPY",CN:"CNY",SG:"SGD",AE:"AED",SA:"SAR",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",PT:"EUR",NL:"EUR",BE:"EUR",IE:"EUR",BR:"BRL",MX:"MXN",CH:"CHF",SE:"SEK",NO:"NOK",DK:"DKK",PL:"PLN"};
+function detectRegion(){
+ const locale=(navigator.language||"en").split("-");let region=locale[1]?.toUpperCase();
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+ const zoneMap={"Africa/Nairobi":"KE","Africa/Dar_es_Salaam":"TZ","Africa/Kampala":"UG","Africa/Kigali":"RW","Africa/Lagos":"NG","Africa/Johannesburg":"ZA","Europe/London":"GB","America/New_York":"US","America/Los_Angeles":"US","Asia/Tokyo":"JP","Asia/Kolkata":"IN","Asia/Dubai":"AE"};
+ return {region:region||zoneMap[zone]||"US",lang:locale[0]||"en"};
+}
+const detected=detectRegion(), detectedCurrency=COUNTRY_CURRENCY[detected.region]||"USD";
+const languagePick=document.getElementById("languagePick"),navCurrency=document.getElementById("navCurrency");
+if(languagePick){languagePick.innerHTML=LOCALES.map(x=>'<option value="'+x.code+'">'+x.label+'</option>').join("");languagePick.value=LOCALES.some(x=>x.code===detected.lang)?detected.lang:(detected.region==="KE"?"sw":"en");}
+if(navCurrency){const codes=[...new Set(Object.values(COUNTRY_CURRENCY))].sort();navCurrency.innerHTML=codes.map(x=>'<option value="'+x+'">'+x+'</option>').join("");navCurrency.value=detectedCurrency;}
+function applyLocationDefaults(){
+ const country=COUNTRY_DATA.find(x=>x[1]===detectedCurrency)||COUNTRY_DATA.find(x=>x[0]==="Kenya");
+ if(countryPick&&country){const opt=[...countryPick.options].find(o=>o.textContent.startsWith(country[0]));if(opt)countryPick.value=opt.value;}
+ if(currencyPick)currencyPick.value=detectedCurrency;
+ if(fromCurrency)fromCurrency.value=detectedCurrency;
+ if(navCurrency)navCurrency.addEventListener("change",()=>{if(currencyPick)currencyPick.value=navCurrency.value;if(fromCurrency)fromCurrency.value=navCurrency.value;convertNow()});
+}
+applyLocationDefaults();
+languagePick?.addEventListener("change",()=>{document.documentElement.lang=languagePick.value;const names={en:"Language set to English.",sw:"Lugha imewekwa kuwa Kiswahili.",fr:"Langue définie sur le français.",es:"Idioma configurado en español.",pt:"Idioma definido como português.",ar:"تم ضبط اللغة على العربية.",de:"Sprache auf Deutsch eingestellt.",zh:"语言已设置为中文。"};const note=document.getElementById("countryNote");if(note)note.textContent=names[languagePick.value]||"Language preference updated.";});
+\n// Global location, currency converter and commerce journey demos.
 const COUNTRY_DATA = [
 ["Afghanistan","AFN"],["Albania","ALL"],["Algeria","DZD"],["Angola","AOA"],["Argentina","ARS"],["Australia","AUD"],["Austria","EUR"],["Bangladesh","BDT"],["Belgium","EUR"],["Botswana","BWP"],["Brazil","BRL"],["Canada","CAD"],["China","CNY"],["Colombia","COP"],["Denmark","DKK"],["Egypt","EGP"],["Ethiopia","ETB"],["France","EUR"],["Germany","EUR"],["Ghana","GHS"],["India","INR"],["Indonesia","IDR"],["Ireland","EUR"],["Italy","EUR"],["Japan","JPY"],["Kenya","KES"],["Malaysia","MYR"],["Mexico","MXN"],["Morocco","MAD"],["Netherlands","EUR"],["New Zealand","NZD"],["Nigeria","NGN"],["Norway","NOK"],["Pakistan","PKR"],["Philippines","PHP"],["Poland","PLN"],["Portugal","EUR"],["Rwanda","RWF"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["South Korea","KRW"],["Spain","EUR"],["Sweden","SEK"],["Switzerland","CHF"],["Tanzania","TZS"],["Thailand","THB"],["Turkey","TRY"],["Uganda","UGX"],["Ukraine","UAH"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Vietnam","VND"],["Zambia","ZMW"],["Zimbabwe","USD"]
 ].sort((a,b)=>a[0].localeCompare(b[0]));
@@ -363,7 +431,35 @@ document.getElementById('waitlistForm')?.addEventListener('submit',e=>{
  window.location.href="mailto:?subject="+subject+"&body="+body;
 });
 
-world().catch(e=>console.error(e));
+
+function createRouteGlobe(){
+ const canvas=document.getElementById("routeGlobe");if(!canvas||!window.THREE)return;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,5.7);
+ const globe=new THREE.Group();scene.add(globe);
+ const sphere=new THREE.Mesh(new THREE.SphereGeometry(1.48,64,48),new THREE.MeshPhongMaterial({color:0x183d4c,emissive:0x071a25,shininess:24,transparent:true,opacity:.96}));globe.add(sphere);
+ const grid=new THREE.Mesh(new THREE.SphereGeometry(1.495,32,24),new THREE.MeshBasicMaterial({color:0x65b8b4,wireframe:true,transparent:true,opacity:.14}));globe.add(grid);
+ const landMat=new THREE.MeshBasicMaterial({color:0x70c5ad,transparent:true,opacity:.72});
+ function land(points){const g=new THREE.BufferGeometry();const verts=[];points.forEach(([lat,lon])=>{const a=(90-lat)*Math.PI/180,b=(lon+180)*Math.PI/180;verts.push(1.505*Math.sin(a)*Math.cos(b),1.505*Math.cos(a),1.505*Math.sin(a)*Math.sin(b))});g.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0x82d6ba,size:.035,transparent:true,opacity:.9}));globe.add(m)}
+ land([[55,-5],[50,10],[45,25],[35,30],[10,20],[0,30],[-15,25],[-30,20],[-35,18],[5,-5],[20,-15],[35,-10],[55,-5]]);
+ land([[70,-140],[60,-120],[45,-110],[30,-100],[15,-90],[10,-75],[35,-70],[50,-60],[65,-80],[70,-140]]);
+ land([[-10,115],[-20,130],[-35,145],[-40,150],[-25,115],[-10,115]]);
+ const pos=(lat,lon,r=1.53)=>{const a=(90-lat)*Math.PI/180,b=(lon+180)*Math.PI/180;return new THREE.Vector3(r*Math.sin(a)*Math.cos(b),r*Math.cos(a),r*Math.sin(a)*Math.sin(b))};
+ const start=pos(-1.286,36.817),end=pos(51.507,-.128);
+ const mid=start.clone().add(end).multiplyScalar(.5).normalize().multiplyScalar(2.05);
+ const curve=new THREE.QuadraticBezierCurve3(start,mid,end),routePts=curve.getPoints(100);
+ const routeGeo=new THREE.BufferGeometry().setFromPoints(routePts);globe.add(new THREE.Line(routeGeo,new THREE.LineBasicMaterial({color:0xeac78b,transparent:true,opacity:.8})));
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.055,16,16),new THREE.MeshBasicMaterial({color:0xffd99a}));globe.add(dot);
+ const origin=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshBasicMaterial({color:0x64e4c6}));origin.position.copy(start);globe.add(origin);
+ const dest=origin.clone();dest.position.copy(end);globe.add(dest);
+ const stars=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0x8bb9c6,size:.012,transparent:true,opacity:.45}));
+ const starPos=[];for(let i=0;i<700;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(2.4+Math.random()*2);starPos.push(v.x,v.y,v.z)}stars.geometry.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));scene.add(stars);
+ const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix()};resize();addEventListener("resize",resize);
+ let progress=0,playing=true;const replay=document.getElementById("replayRoute");replay?.addEventListener("click",()=>{progress=0;playing=true;});
+ (function animate(){requestAnimationFrame(animate);if(!calm){globe.rotation.y+=.0018;stars.rotation.y-=.0002}if(playing){progress+=.0008;if(progress>=1){progress=1;playing=false}}dot.position.copy(curve.getPoint(progress));const bar=document.getElementById("routeProgress");if(bar)bar.style.width=(progress*100)+"%";renderer.render(scene,camera)})();
+}
+createRouteGlobe();
+\nworld().catch(e=>console.error(e));
 </script>
 </body>
 </html>
