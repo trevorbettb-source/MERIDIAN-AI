@@ -80,7 +80,7 @@ nav{gap:18px}nav>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;ju
 #tracking{padding-top:110px}
 .tracking-shell{width:min(1180px,100%);display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch}
 .globe-card{position:relative;min-height:460px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#183e4a 0%,#101b2b 42%,#11101a 78%);border:1px solid #f4ead922;border-radius:26px}
-#routeGlobe{position:absolute;inset:0;width:100%;height:100%}
+#routeGlobe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .globe-caption{position:absolute;left:22px;top:20px;z-index:1;font-size:11px;letter-spacing:.18em;color:#b9d8d3}
 .globe-legend{position:absolute;left:22px;bottom:20px;z-index:1;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#d5d9d8}
 .globe-legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:7px;box-shadow:0 0 12px var(--teal)}
@@ -490,8 +490,13 @@ function createRouteGlobe(){
  const starPos=[];for(let i=0;i<450;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(2.5+Math.random()*2);starPos.push(v.x,v.y,v.z)}
  stars.geometry.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));scene.add(stars);
  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix()};resize();addEventListener("resize",resize);
- let progress=0,playing=true;document.getElementById("replayRoute")?.addEventListener("click",()=>{progress=0;playing=true});
- (function animate(){requestAnimationFrame(animate);if(!calm){globe.rotation.y+=.0008;stars.rotation.y-=.00015}if(playing){progress+=.0008;if(progress>=1){progress=1;playing=false}}dot.position.copy(curve.getPoint(progress));const bar=document.getElementById("routeProgress");if(bar)bar.style.width=(progress*100)+"%";renderer.render(scene,camera)})();
+ let progress=0,playing=true,dragging=false,lastX=0,lastY=0;
+ canvas.style.touchAction="none";canvas.style.cursor="grab";
+ canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.style.cursor="grabbing";canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;globe.rotation.y+=dx*.008;globe.rotation.x=Math.max(-1.15,Math.min(1.15,globe.rotation.x+dy*.008));lastX=e.clientX;lastY=e.clientY});
+ const stopDrag=()=>{dragging=false;canvas.style.cursor="grab"};canvas.addEventListener("pointerup",stopDrag);canvas.addEventListener("pointercancel",stopDrag);canvas.addEventListener("lostpointercapture",stopDrag);
+ document.getElementById("replayRoute")?.addEventListener("click",()=>{progress=0;playing=true});
+ (function animate(){requestAnimationFrame(animate);if(!calm&&!dragging){globe.rotation.y+=.0008;stars.rotation.y-=.00015}if(playing){progress+=.0008;if(progress>=1){progress=1;playing=false}}dot.position.copy(curve.getPoint(progress));const bar=document.getElementById("routeProgress");if(bar)bar.style.width=(progress*100)+"%";renderer.render(scene,camera)})();
 }
 createRouteGlobe();
 
