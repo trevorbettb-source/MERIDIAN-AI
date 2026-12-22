@@ -104,3 +104,12 @@
 @keyframes meridianLoadLine{0%{transform:translateX(-120%)}100%{transform:translateX(380%)}}
 @media(max-width:600px){.intro-wordmark{font-size:clamp(29px,8vw,46px);letter-spacing:.14em;padding-left:.14em}.intro-status{font-size:8px;letter-spacing:1.7px}}
 @media(prefers-reduced-motion:reduce){.meridian-intro,.intro-wordmark,.intro-wordmark:after,.intro-loading-track span{animation:none!important;transition:none!important}.intro-wordmark:after{display:none}.intro-loading-track span{width:100%}}
+
+/* Keep the loading content mathematically centred in the viewport */
+.meridian-intro{display:block!important}
+.meridian-intro .intro-centre{
+  position:absolute!important;left:50%!important;top:50%!important;
+  width:min(520px,88vw)!important;margin:0!important;
+  transform:translate(-50%,-50%)!important;
+}
+.meridian-intro .intro-index{position:absolute!important;left:0!important;right:0!important;bottom:clamp(24px,4vh,42px)!important}
