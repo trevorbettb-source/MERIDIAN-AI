@@ -148,6 +148,4 @@
 @media(prefers-reduced-motion:reduce){.meridian-home *,.meridian-home *:before,.meridian-home *:after{animation:none!important;scroll-behavior:auto!important}}
 
 
-/* MERIDIAN fresh experience: retire the legacy dashboard from the live interface. */
-.app-shell,
-.app-shell[hidden]{display:none!important;visibility:hidden!important;}
+.mx-pop{position:fixed;top:64px;right:16px;width:min(340px,92vw);max-height:70vh;overflow:auto;background:#fff;color:#17211b;border:1px solid #e8ece7;border-radius:12px;box-shadow:0 18px 50px #0003;padding:8px;z-index:60}.mx-pop[hidden]{display:none}.mx-pop button,.mx-pop input{display:block;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:8px;font:inherit;color:inherit}.mx-pop button:hover,.mx-pop button:focus-visible{background:#eaf2eb}.mx-pop input{border-bottom:1px solid #e8ece7}
