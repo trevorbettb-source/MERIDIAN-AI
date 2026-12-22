@@ -147,7 +147,8 @@ nav{gap:18px}nav>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;ju
   <div class="glass"><div class="track-top"><span class="track-status">● In transit</span><span class="muted">DEMO SHIPMENT</span></div><div class="track-number">MDN · 2048 · 0912</div><p>Your parcel is moving across the route. Watch its position travel towards the buyer.</p><div class="track-line"><span id="routeProgress"></span></div><div class="track-meta"><div><small>FROM</small><strong>Nairobi, Kenya</strong></div><div><small>TO</small><strong>London, United Kingdom</strong></div><div><small>ESTIMATED ARRIVAL</small><strong>Tomorrow · 14:30</strong></div><div><small>LAST UPDATE</small><strong id="routeUpdate">Just now</strong></div></div><button id="replayRoute" type="button">Replay journey ↗</button></div>
   <div class="glass"><div class="track-status">JOURNEY ACTIVITY</div><div class="route"><div class="route-step"><strong>Confirmed</strong>Order received</div><div class="route-step"><strong>Packed</strong>Ready to ship</div><div class="route-step"><strong>In transit</strong>Cross-border</div><div class="route-step"><strong>Delivered</strong>Buyer's door</div></div><p class="muted">Illustrative shipment. Real-time tracking will connect to courier partners when integrated.</p></div>
  </div>
-</div></section>\n<section id="global" data-k="4" data-x="0" data-o=".45">
+</div></section>
+<section id="global" data-k="4" data-x="0" data-o=".45">
 <h2>Commerce has no border.</h2>
 <p>Your region sets the starting language and currency automatically. You can change either setting whenever you like.</p>
 <div class="global-panel">
@@ -373,7 +374,8 @@ function applyLocationDefaults(){
 }
 // Location defaults are applied after country and currency controls are initialised.
 languagePick?.addEventListener("change",()=>{document.documentElement.lang=languagePick.value;const names={en:"Language set to English.",sw:"Lugha imewekwa kuwa Kiswahili.",fr:"Langue définie sur le français.",es:"Idioma configurado en español.",pt:"Idioma definido como português.",ar:"تم ضبط اللغة على العربية.",de:"Sprache auf Deutsch eingestellt.",zh:"语言已设置为中文。"};const note=document.getElementById("countryNote");if(note)note.textContent=names[languagePick.value]||"Language preference updated.";});
-\n// Global location, currency converter and commerce journey demos.
+
+// Global location, currency converter and commerce journey demos.
 const COUNTRY_DATA = [
 ["Afghanistan","AFN"],["Albania","ALL"],["Algeria","DZD"],["Angola","AOA"],["Argentina","ARS"],["Australia","AUD"],["Austria","EUR"],["Bangladesh","BDT"],["Belgium","EUR"],["Botswana","BWP"],["Brazil","BRL"],["Canada","CAD"],["China","CNY"],["Colombia","COP"],["Denmark","DKK"],["Egypt","EGP"],["Ethiopia","ETB"],["France","EUR"],["Germany","EUR"],["Ghana","GHS"],["India","INR"],["Indonesia","IDR"],["Ireland","EUR"],["Italy","EUR"],["Japan","JPY"],["Kenya","KES"],["Malaysia","MYR"],["Mexico","MXN"],["Morocco","MAD"],["Netherlands","EUR"],["New Zealand","NZD"],["Nigeria","NGN"],["Norway","NOK"],["Pakistan","PKR"],["Philippines","PHP"],["Poland","PLN"],["Portugal","EUR"],["Rwanda","RWF"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["South Korea","KRW"],["Spain","EUR"],["Sweden","SEK"],["Switzerland","CHF"],["Tanzania","TZS"],["Thailand","THB"],["Turkey","TRY"],["Uganda","UGX"],["Ukraine","UAH"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Vietnam","VND"],["Zambia","ZMW"],["Zimbabwe","USD"]
 ].sort((a,b)=>a[0].localeCompare(b[0]));
