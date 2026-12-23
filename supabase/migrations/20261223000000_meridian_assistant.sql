@@ -82,8 +82,8 @@ grant select, insert, update on public.assistant_threads to authenticated;
 grant select, insert on public.assistant_messages to authenticated;
 
 
--- Simple per-user quota: 8 requests per minute and 100 per day.
--- The event table is private; only the SECURITY DEFINER function can write/read it.
+-- Per-user quota: 8 requests per minute and 100 per day.
+-- The function runs as the caller; RLS restricts event rows to that user.
 create table if not exists public.assistant_request_events (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -93,12 +93,25 @@ create index if not exists assistant_request_events_user_time_idx
   on public.assistant_request_events(user_id, created_at desc);
 alter table public.assistant_request_events enable row level security;
 
+drop policy if exists "Users can read their own assistant quota events" on public.assistant_request_events;
+create policy "Users can read their own assistant quota events"
+  on public.assistant_request_events for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can create their own assistant quota events" on public.assistant_request_events;
+create policy "Users can create their own assistant quota events"
+  on public.assistant_request_events for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert on public.assistant_request_events to authenticated;
+revoke update, delete, truncate, references, trigger on public.assistant_request_events from anon, authenticated;
+
 create or replace function public.consume_assistant_quota()
 returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
-as $$
+as $
 declare
   recent_count integer;
   daily_count integer;
@@ -106,7 +119,6 @@ begin
   if auth.uid() is null then return false; end if;
 
   perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 0));
-  delete from public.assistant_request_events where created_at < now() - interval '2 days';
 
   select count(*) into recent_count
   from public.assistant_request_events
@@ -123,7 +135,7 @@ begin
   insert into public.assistant_request_events(user_id) values(auth.uid());
   return true;
 end;
-$$;
+$;
 
 revoke all on function public.consume_assistant_quota() from public;
 grant execute on function public.consume_assistant_quota() to authenticated;
