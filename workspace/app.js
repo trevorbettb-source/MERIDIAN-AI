@@ -191,7 +191,7 @@ async function automations(v,at){
 }
 async function team(v,at){
  const membership=ok(await db.from('business_members').select('user_id,role,created_at').eq('business_id',biz.id).order('created_at',{ascending:true}));if(page!==at)return;
- const ids=membership.map(m=>m.user_id),profileRows=ids.length?ok(await db.from('profiles').select('id,full_name').in('id',ids)):[];
+ const ids=membership.map(m=>m.user_id);let profileRows=[];if(ids.length){try{profileRows=ok(await db.from('profiles').select('id,full_name').in('id',ids))}catch(e){profileRows=[]}}
  const names=Object.fromEntries(profileRows.map(p=>[p.id,p.full_name]));
  v.innerHTML='<div class="module-head"><div><p class="eyebrow">PEOPLE & PERMISSIONS</p><h1>The people behind the work.</h1><p class="muted">Live view of who belongs to this business and which role is recorded for each member.</p></div><span class="live-pill"><i></i> Membership records</span></div><section class="module-panel"><div class="module-panel-head"><h2>Business team</h2><span class="muted">'+membership.length+' member(s)</span></div>'+(membership.length?membership.map(m=>'<article class="draft-row"><div><strong>'+esc(names[m.user_id]||'MERIDIAN member')+(m.user_id===user.id?' · You':'')+'</strong><p class="muted">'+esc(m.role)+' · Joined '+esc(new Date(m.created_at).toLocaleDateString())+'</p></div><span class="role-pill">'+esc(m.role)+'</span></article>').join(''):'<p class="muted">No team members found.</p>')+'</section><p class="module-footnote">Invitations and role changes are unavailable until server-side permission checks and the Operator approval flow are complete. This screen does not expose personal contact details.</p>';
 }
