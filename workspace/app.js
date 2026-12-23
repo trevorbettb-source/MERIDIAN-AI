@@ -19,7 +19,7 @@ function priorities(d){gate(`<h1>What should MERIDIAN help with?</h1><form>${['C
 submit($('form'),async(_,f)=>{const step=t=>$('#steps').insertAdjacentHTML('beforeend',`<p>✓ ${t}</p>`);const p=f.getAll('p');gate('<h1>Preparing your business.</h1><div id="steps"></div>');
 try{const id=ok(await db.rpc('create_business',{business_name:d.name,business_industry:IND[d.industry]||'other'}));ok(await db.from('businesses').update({currency_code:d.currency,country_code:d.country}).eq('id',id));ok(await db.auth.updateUser({data:{meridian:{industry:d.industry,size:d.size,mode:d.mode,priorities:p}}}));step('Business profile and regional settings saved');biz=await myBusiness(user.id);step('Workspace loaded');$('#steps').insertAdjacentHTML('afterend','<button id="enter">Enter MERIDIAN</button>');$('#enter').onclick=shell}catch(x){$('#msg').textContent=x.message}})}
 
-const PAGES=['Overview','AI Assistant','Customers','Sales','Orders','Inventory','Finance','Marketing','Automations','Team','Reports','Settings'];
+const PAGES=['Overview','Intelligence','AI Assistant','Customers','Sales','Orders','Inventory','Finance','Marketing','Automations','Team','Reports','Settings'];
 const STATUS=['awaiting_payment','processing','ready_to_ship','shipped','delivered','cancelled'],MONEY=['total','price','cost_price','amount'];
 const T={Customers:['customers','Your first customer is waiting.',[['full_name','Name'],['phone','Phone'],['email','Email'],['notes','Notes']]],
 Orders:['orders','Your first order is waiting.',[['order_number','Order'],['customer','Customer'],['total','Total'],['status','Status'],['payment_status','Payment']]],
@@ -32,7 +32,7 @@ function shell(){root.innerHTML=`<button class="top" aria-label="Toggle menu">�
 $('.top').onclick=()=>document.body.classList.toggle('nav');
 $('aside').onclick=e=>{if(!e.target.dataset.p)return;page=e.target.dataset.p;if(innerWidth<=760)document.body.classList.remove('nav');render()};render()}
 async function render(){document.querySelectorAll('[data-p]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.p===page));const at=page,v=$('#view');v.innerHTML='<p>Loading…</p>';
-try{if(at==='Overview')await overview(v,at);else if(T[at])await records(v,at);else if(at==='Settings'){v.innerHTML=`<h1>Settings</h1><p>${esc(biz.name)} · ${esc(biz.country_code)} · ${esc(biz.currency_code)}</p><div class="row"><button id="out">Sign out</button></div>`;$('#out').onclick=async()=>{await db.auth.signOut();location.reload()}}else v.innerHTML=`<h1>${at}</h1><p>In development. ${SOON[at]}</p>`}catch(x){v.innerHTML=`<p role="alert">${esc(x.message)}</p>`}}
+try{if(at==='Overview')await overview(v,at);else if(at==='Intelligence')await intelligence(v,at);else if(T[at])await records(v,at);else if(at==='Settings'){v.innerHTML=`<h1>Settings</h1><p>${esc(biz.name)} · ${esc(biz.country_code)} · ${esc(biz.currency_code)}</p><div class="row"><button id="out">Sign out</button></div>`;$('#out').onclick=async()=>{await db.auth.signOut();location.reload()}}else v.innerHTML=`<h1>${at}</h1><p>In development. ${SOON[at]}</p>`}catch(x){v.innerHTML=`<p role="alert">${esc(x.message)}</p>`}}
 
 async function overview(v,at){const[o,p,ex]=await Promise.all([all('orders',biz.id),all('products',biz.id),all('expenses',biz.id).catch(()=>null)]);if(page!==at)return;
 const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1);const prev=new Date(start);prev.setDate(prev.getDate()-days);
@@ -47,6 +47,36 @@ ${rev?`<svg viewBox="0 0 ${days*10} 100" preserveAspectRatio="none" role="img" a
 <h2>Needs your attention</h2>${[[low.length,'low-stock products','Inventory'],[wait.length,'orders to process','Orders'],[due.length,'unpaid orders','Orders']].filter(a=>a[0]).map(([n,t,g])=>`<div class="row">${n} ${t}<button data-go="${g}">Review</button></div>`).join('')||'<p>Nothing is waiting on you.</p>'}`;
 v.querySelector('select').onchange=e=>{days=+e.target.value;render()};v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{page=b.dataset.go;render()})}
 
+async function intelligence(v,at){
+  const [orders,products,customers,expenses]=await Promise.all([all('orders',biz.id),all('products',biz.id),all('customers',biz.id),all('expenses',biz.id).catch(()=>null)]);
+  if(page!==at)return;
+  const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1),previousStart=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const active=orders.filter(o=>o.status!=='cancelled'),paid=active.filter(o=>o.payment_status==='paid');
+  const monthPaid=paid.filter(o=>new Date(o.created_at)>=monthStart),previousPaid=paid.filter(o=>new Date(o.created_at)>=previousStart&&new Date(o.created_at)<monthStart);
+  const total=a=>a.reduce((n,o)=>n+Number(o.total||0),0),revenue=total(monthPaid),previousRevenue=total(previousPaid);
+  const change=previousRevenue>0?((revenue-previousRevenue)/previousRevenue)*100:null;
+  const low=products.filter(p=>p.is_active&&Number(p.stock_quantity)<=Number(p.low_stock_threshold));
+  const unpaid=active.filter(o=>['unpaid','pending','failed'].includes(o.payment_status));
+  const toProcess=active.filter(o=>['pending','awaiting_payment','processing'].includes(o.status));
+  const byCustomer=new Map();for(const o of paid){if(o.customer_id)byCustomer.set(o.customer_id,(byCustomer.get(o.customer_id)||0)+1)}
+  const repeat=[...byCustomer.values()].filter(n=>n>1).length;
+  const expensesThisMonth=expenses?expenses.filter(e=>e.expense_date&&new Date(e.expense_date+'T00:00:00')>=monthStart).reduce((n,e)=>n+Number(e.amount||0),0):null;
+  const signals=[];
+  if(low.length)signals.push({level:'warning',title:low.length+' product(s) at or below the low-stock threshold',detail:'These products may need replenishment. Check stock before accepting more orders.',go:'Inventory',cta:'Review inventory'});
+  if(unpaid.length)signals.push({level:'warning',title:unpaid.length+' order(s) have payment outstanding',detail:'Review payment status before treating these orders as settled.',go:'Orders',cta:'Review orders'});
+  if(toProcess.length)signals.push({level:'info',title:toProcess.length+' order(s) may need an operational update',detail:'Check the latest order status and move each order to its next step.',go:'Orders',cta:'Open orders'});
+  if(repeat)signals.push({level:'positive',title:repeat+' customer(s) have placed more than one paid order',detail:'These are repeat customers. Consider a thoughtful follow-up or loyalty experience.',go:'Customers',cta:'View customers'});
+  if(change!==null&&change<0)signals.push({level:'warning',title:'Paid revenue is '+Math.abs(change).toFixed(1)+'% lower than the previous month-to-date period',detail:'Compare order volume, average order value and unpaid orders to understand the change.',go:'Sales',cta:'Review sales'});
+  if(change!==null&&change>0)signals.push({level:'positive',title:'Paid revenue is '+change.toFixed(1)+'% higher than the previous month-to-date period',detail:'This compares paid orders only, using the same elapsed calendar period.',go:'Sales',cta:'Explore sales'});
+  if(!signals.length)signals.push({level:'positive',title:'No immediate operational warning found',detail:'This is based only on the records currently available in this workspace.'});
+  const cards=[['Paid revenue this month',money(revenue),'Paid orders only'],['Orders this month',monthPaid.length,'Paid orders created this month'],['Outstanding payments',money(total(unpaid)),unpaid.length+' orders to review'],['Low-stock products',low.length,'Of '+products.filter(p=>p.is_active).length+' active products'],['Repeat customers',repeat,'Customers with 2+ paid orders'],['Expenses this month',expensesThisMonth===null?'Not available':money(expensesThisMonth),expensesThisMonth===null?'Expense tracking is not connected':'Recorded expenses only']];
+  v.innerHTML='<div class="intel-head"><div><p class="eyebrow">MERIDIAN INTELLIGENCE · LIVE WORKSPACE DATA</p><h1>See what your business needs next.</h1><p class="muted">Signals calculated from your actual orders, products and customer records. No sample figures.</p></div><span class="live-pill"><i></i> Connected data</span></div>'+
+    '<div class="intel-grid">'+cards.map(c=>'<article class="intel-card"><span>'+esc(c[0])+'</span><strong>'+esc(c[1])+'</strong><small>'+esc(c[2])+'</small></article>').join('')+'</div>'+
+    '<section class="intel-section"><div class="intel-section-head"><div><p class="eyebrow">ATTENTION & OPPORTUNITY</p><h2>What MERIDIAN noticed</h2></div><span class="muted">'+signals.length+' signal(s)</span></div><div class="signal-list">'+
+    signals.map(s=>'<article class="signal '+s.level+'"><div class="signal-mark"></div><div class="signal-copy"><h3>'+esc(s.title)+'</h3><p>'+esc(s.detail)+'</p></div>'+(s.go?'<button data-go="'+s.go+'">'+s.cta+'</button>':'')+'</article>').join('')+'</div></section>'+
+    '<section class="intel-foot"><div><p class="eyebrow">HOW TO READ THIS</p><p>MERIDIAN currently uses transparent business rules for these signals. Forecasting, AI-generated explanations and automatic actions will be added as secure server-side capabilities, not simulated in the browser.</p></div><span>Calculated just now</span></section>';
+  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{page=b.dataset.go;render()});
+}
 async function records(v,at){const[table,empty,cols]=T[at];let rows=await all(table,biz.id);
 if(table==='orders'){const names={};(await all('customers',biz.id)).forEach(c=>names[c.id]=c.full_name);rows.forEach(r=>r.customer=names[r.customer_id])}
 if(page!==at)return;if(at==='Sales')rows=rows.filter(r=>r.payment_status==='paid'&&r.status!=='cancelled');
