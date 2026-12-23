@@ -1,6 +1,6 @@
 # Deploy the MERIDIAN Business JARVIS assistant
 
-> Current checkpoint (23 Dec 2026): the assistant database migration is applied to the MERIDIAN Supabase project and the `meridian-assistant` Edge Function is deployed with JWT verification enabled. The `OPENAI_API_KEY` secret still needs to be added, and the frontend branch still needs review and publication. Do not treat the assistant as live until the key is configured and an authenticated end-to-end test passes.
+> Current checkpoint (23 Dec 2026): the assistant database migration is applied to the MERIDIAN Supabase project and the `meridian-assistant` Edge Function is deployed with JWT verification enabled. The `OPENAI_API_KEY` secret must be configured, and the frontend branch still needs review and publication. The Edge Function now defaults to GPT-6.2 Sol. Do not treat the assistant as live until the key is configured and an authenticated end-to-end test passes.
 
 This adds a real, read-only AI assistant to the authenticated workspace. It uses the signed-in user's Supabase JWT and Row Level Security; it does not use the service-role key.
 
@@ -24,7 +24,8 @@ Set the AI provider key as a Supabase Function secret. Never put it in `workspac
 
 ```sh
 supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY
-supabase secrets set OPENAI_MODEL=gpt-4.1-mini
+# Optional override; the function already defaults to GPT-6.2 Sol
+supabase secrets set OPENAI_MODEL=gpt-6.2-sol
 ```
 
 Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY` to Edge Functions. The function uses the user's bearer token and anon key; it does not need a service-role key.
