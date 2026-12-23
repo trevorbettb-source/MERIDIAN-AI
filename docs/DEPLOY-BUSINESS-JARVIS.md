@@ -36,6 +36,7 @@ Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY` to Edge Functions. The 
 
 ## Current limits
 - Read-only analysis of aggregate business context; it does not execute actions.
+- Per-user limit: 8 requests per minute and 100 requests per day.
 - Up to 500 recent orders, 250 active products, exact customer count and up to 500 recent expenses over 90 days.
 - Customer names, phone numbers, emails, message content and payment credentials are not sent as context.
 - Chat messages are stored in the user's private Supabase thread. AI provider requests use `store: false`, but provider-side retention is governed by the provider account and applicable terms.
