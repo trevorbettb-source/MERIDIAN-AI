@@ -122,7 +122,7 @@ async function intelligence(v,at){
     '<div class="intel-grid">'+cards.map(c=>'<article class="intel-card"><span>'+esc(c[0])+'</span><strong>'+esc(c[1])+'</strong><small>'+esc(c[2])+'</small></article>').join('')+'</div>'+
     '<section class="intel-section"><div class="intel-section-head"><div><p class="eyebrow">ATTENTION & OPPORTUNITY</p><h2>What MERIDIAN noticed</h2></div><span class="muted">'+signals.length+' signal(s)</span></div><div class="signal-list">'+
     signals.map(s=>'<article class="signal '+s.level+'"><div class="signal-mark"></div><div class="signal-copy"><h3>'+esc(s.title)+'</h3><p>'+esc(s.detail)+'</p></div>'+(s.go?'<button data-go="'+s.go+'">'+s.cta+'</button>':'')+'</article>').join('')+'</div></section>'+
-    '<section class="intel-foot"><div><p class="eyebrow">HOW TO READ THIS</p><p>MERIDIAN currently uses transparent business rules for these signals. Forecasting, AI-generated explanations and automatic actions will be added as secure server-side capabilities, not simulated in the browser.</p></div><span>Calculated just now</span></section>';
+    '<section class="intel-foot"><div><p class="eyebrow">HOW TO READ THIS</p><p>These signals are calculated from saved records using transparent business rules. Open AI Adviser to discuss what they mean and get recommendations. Forecasting and automatic actions will be added as secure server-side capabilities, not simulated in the browser.</p></div><span>Calculated just now</span></section>';
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{page=b.dataset.go;render()});
 }
 async function records(v,at){const[table,empty,cols]=T[at];let rows=await all(table,biz.id);
