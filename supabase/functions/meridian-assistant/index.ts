@@ -181,12 +181,14 @@ Deno.serve(async (req: Request) => {
       "Authenticated business context (JSON): " + JSON.stringify(context),
     ].join("\n\n");
 
-    const chatMessages = [
-      { role: "system", content: systemPrompt },
-      ...(history || []).reverse().map((m) => ({ role: m.role, content: m.content })),
-    ];
+    // GPT-6 models use the Responses API. Keep system instructions separate
+    // from the stored conversation and send only the latest bounded history.
+    const conversationInput = (history || []).reverse().map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
 
-    const aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+    const aiResponse = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + openAiKey,
@@ -194,9 +196,10 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         model,
-        messages: chatMessages,
-        reasoning_effort: "medium",
-        max_completion_tokens: 1800,
+        instructions: systemPrompt,
+        input: conversationInput,
+        reasoning: { effort: "medium" },
+        max_output_tokens: 1800,
         store: false,
       }),
     });
@@ -207,7 +210,12 @@ Deno.serve(async (req: Request) => {
       return fail("The AI provider could not complete this request. Check the server model and key configuration.", 502);
     }
     const aiData = await aiResponse.json();
-    const answer = aiData.choices?.[0]?.message?.content?.trim();
+    const outputText = (aiData.output || [])
+      .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content || [])
+      .filter((part: { type?: string }) => part.type === "output_text")
+      .map((part: { text?: string }) => part.text || "")
+      .join("\\n");
+    const answer = (aiData.output_text || outputText).trim();
     if (!answer) return fail("The AI provider returned an empty response. Please try again.", 502);
 
     const { error: saveAssistantError } = await db.from("assistant_messages").insert({
