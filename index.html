@@ -183,6 +183,13 @@ button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c
 @media(prefers-reduced-motion:reduce){.hero-orbit,.hero-globe{animation:none!important}}
 
 
+/* MERIDIAN story — adviser to operator */
+.story-kicker{font:10px Figtree,sans-serif;letter-spacing:.24em;color:#cdbb91;margin-bottom:24px}
+.story-proof{display:flex;flex-direction:column;gap:9px;margin-top:34px;padding:18px 22px;border-left:1px solid #cdbb91a8;background:linear-gradient(90deg,#cdbb9110,transparent);max-width:480px}
+.story-proof span{font:9px Figtree,sans-serif;letter-spacing:.2em;color:#9ab9b2}
+.story-proof b{font:500 15px Figtree,sans-serif;color:#e6e1d5;line-height:1.5}
+#operator-story .story-proof{margin-left:auto}
+@media(max-width:600px){.story-proof{padding:15px 17px;margin-top:24px}.story-proof b{font-size:14px}}
 /* MERIDIAN signature refresh — cinematic intelligence */
 #load{background:#07111b;clip-path:inset(0);display:grid;place-items:center;transition:opacity .7s ease,visibility 0s .7s; color:#e9e3d5}
 #load.off{clip-path:inset(0);opacity:0;visibility:hidden}
@@ -253,9 +260,24 @@ button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c
 </div>
 <div class="hero-bottomline"><span>BUILT FOR BUSINESS IN MOTION</span><span>INTELLIGENCE&nbsp; / &nbsp;OPERATIONS&nbsp; / &nbsp;GROWTH</span></div>
 </section>
-<section data-k="1" data-x=".45" data-o=".9"><h2>A message lands.</h2><p>Your customer asks. The chat sits beside their number and order history.</p></section>
-<section class="right" data-k="2" data-x="-.45" data-o=".9"><h2>It becomes a parcel.</h2><p>Turn the chat into an order, reserve the stock and follow it to the door.</p></section>
-<section data-k="3" data-x=".45" data-o=".9"><h2>Every shilling shows.</h2><p>See what’s collected, what’s still owed and what you spent.</p></section>
+<section id="adviser-story" data-k="1" data-x=".45" data-o=".9">
+<div class="story-kicker">01 / THE ADVISER</div>
+<h2>Ask the question behind the numbers.</h2>
+<p>“Why did sales rise but cash fall?” MERIDIAN can use your connected business context to help explain what changed, what deserves attention and what to consider next.</p>
+<div class="story-proof"><span>FREE PLAN</span><b>Understand your business. Make clearer decisions.</b></div>
+</section>
+<section id="operator-story" class="right" data-k="2" data-x="-.45" data-o=".9">
+<div class="story-kicker">02 / THE OPERATOR</div>
+<h2>Then put intelligence to work.</h2>
+<p>On the Paid plan, MERIDIAN can carry out approved work — from updating business records to preparing customer follow-ups and running workflows. You stay in control of consequential actions.</p>
+<div class="story-proof"><span>PAID PLAN</span><b>More than advice. Work done with your permission.</b></div>
+</section>
+<section id="connected-story" data-k="3" data-x=".45" data-o=".9">
+<div class="story-kicker">03 / ONE BUSINESS CONTEXT</div>
+<h2>Nothing important lives in isolation.</h2>
+<p>Sales, finance, stock, customers and operations inform one another. MERIDIAN brings those signals together so the next decision starts with the bigger picture.</p>
+<div class="story-proof"><span>ONE INTELLIGENCE</span><b>Connected context. Clearer decisions. Controlled action.</b></div>
+</section>
 <div class="mq" aria-hidden="true"><div></div><div></div></div>
 <section id="counter" data-k="4" data-x="0" data-o=".4">
 <h2>Your turn.</h2><p>A scripted preview with sample stock. Nothing leaves this page.</p>
