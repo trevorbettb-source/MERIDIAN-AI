@@ -135,7 +135,7 @@ begin
   insert into public.assistant_request_events(user_id) values(auth.uid());
   return true;
 end;
-$;
+$quota$;
 
 revoke all on function public.consume_assistant_quota() from public;
 grant execute on function public.consume_assistant_quota() to authenticated;
