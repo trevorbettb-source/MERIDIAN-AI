@@ -24,7 +24,7 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const openAiKey = Deno.env.get("OPENAI_API_KEY");
-  const model = Deno.env.get("OPENAI_MODEL") || "gpt-4.1-mini";
+  const model = Deno.env.get("OPENAI_MODEL") || "gpt-6.2-sol";
   if (!supabaseUrl || !anonKey) return fail("The assistant backend is not configured.", 503);
   if (!openAiKey) return fail("MERIDIAN AI is not configured yet. Add the AI provider key to the server secrets.", 503);
 
@@ -195,8 +195,8 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model,
         messages: chatMessages,
-        temperature: 0.3,
-        max_tokens: 900,
+        reasoning_effort: "medium",
+        max_completion_tokens: 1800,
         store: false,
       }),
     });
