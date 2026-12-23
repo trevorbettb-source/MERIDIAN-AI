@@ -167,6 +167,11 @@ Deno.serve(async (req: Request) => {
       .limit(12);
     if (historyError) return fail("Could not load your conversation history.", 500);
 
+    const conversationInput = (history || []).reverse().map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
     const systemPrompt = [
       "You are MERIDIAN, the private business operating intelligence assistant for this authenticated workspace.",
       "Be clear, commercially useful, calm and concise. Ask a focused follow-up only when necessary.",
