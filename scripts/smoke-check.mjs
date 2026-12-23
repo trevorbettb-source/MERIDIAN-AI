@@ -7,14 +7,14 @@ import { spawnSync } from 'node:child_process';
 const app = readFileSync('workspace/app.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 for (const page of ['Reports','Marketing','Automations','Team']) {
-  assert.ok(app.includes("at === '"+page+"'") || app.includes("at===' "+page+"'") || app.includes("at==='"+page+"'"), page+' route missing');
+  assert.ok(app.includes("at==='"+page+"'"), page+' route missing');
 }
 for (const fn of ['reports','marketing','automations','team']) assert.ok(app.includes('async function '+fn+'('), fn+' module missing');
 assert.ok(html.includes('href="workspace/"'), 'Public site must link to the workspace');
 
 const dir = mkdtempSync(join(tmpdir(), 'meridian-check-'));
 try {
-  const inline = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.ok(inline.length, 'Homepage inline script missing');
   for (let i=0; i<inline.length; i++) {
     const file = join(dir, 'inline-'+i+'.js');
