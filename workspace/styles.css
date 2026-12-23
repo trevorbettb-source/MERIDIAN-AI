@@ -41,3 +41,25 @@ svg{width:100%;height:180px;fill:var(--hot)}table{width:100%;border-collapse:col
 .intel-foot>span{font-size:10px;color:#65716a;white-space:nowrap}
 @media(max-width:900px){.intel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.intel-grid{grid-template-columns:1fr 1fr}.intel-card{padding:14px;min-height:116px}.signal{align-items:flex-start;flex-wrap:wrap}.signal-copy{flex-basis:calc(100% - 28px)}.signal button{margin-left:24px}.intel-foot{display:block}.intel-foot>span{display:block;margin-top:12px}}
+
+/* MERIDIAN Business JARVIS assistant */
+.jarvis{max-width:1050px;margin:0 auto}
+.jarvis-head{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;flex-wrap:wrap;margin-bottom:24px}
+.jarvis-head h1{font-size:clamp(34px,5vw,54px);max-width:680px;letter-spacing:-.04em}
+.jarvis-head .muted{max-width:650px;margin-top:12px}
+.jarvis-disclosure{font-size:11px;line-height:1.6;color:#59645d;background:#e9e5db;border-left:3px solid #a34b2d;padding:12px 15px;margin-bottom:18px}
+.jarvis-messages{height:min(48vh,500px);min-height:220px;overflow:auto;border:1px solid var(--line);padding:18px;background:#eeeae1;display:flex;flex-direction:column;gap:12px}
+.jarvis-message{max-width:min(82%,700px);padding:13px 15px;background:#fff;border:1px solid var(--line);border-radius:3px}
+.jarvis-message.user{align-self:flex-end;background:#17251f;color:#f3f0e8}
+.jarvis-message.assistant{align-self:flex-start}
+.jarvis-who{display:block;font-size:9px;letter-spacing:.16em;font-weight:700;opacity:.62;margin-bottom:6px}
+.jarvis-message p{font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.jarvis-message.pending p{opacity:.6}
+.jarvis-starters{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.jarvis-starters button{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:11px;padding:8px 11px;font-weight:400}
+.jarvis-starters button:hover{background:#e9e5db}
+.jarvis-compose{display:flex;align-items:flex-end;gap:10px;border:1px solid var(--line);padding:10px;background:#fff}
+.jarvis-compose textarea{resize:vertical;min-height:48px;border:0;outline:0;background:transparent;font-size:13px}
+.jarvis-compose button{min-width:90px}
+.jarvis-note{font-size:10px;color:#65716a;margin-top:10px}
+@media(max-width:560px){.jarvis-message{max-width:95%}.jarvis-compose{align-items:stretch;flex-direction:column}.jarvis-compose button{align-self:flex-end}}
