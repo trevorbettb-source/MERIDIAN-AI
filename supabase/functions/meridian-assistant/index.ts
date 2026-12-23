@@ -23,10 +23,10 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const openAiKey = Deno.env.get("OPENAI_API_KEY");
-  const model = Deno.env.get("OPENAI_MODEL") || "gpt-6.2-sol";
+  const groqKey = Deno.env.get("GROQ_API_KEY");
+  const model = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b";
   if (!supabaseUrl || !anonKey) return fail("The assistant backend is not configured.", 503);
-  if (!openAiKey) return fail("MERIDIAN AI is not configured yet. Add the AI provider key to the server secrets.", 503);
+  if (!groqKey) return fail("MERIDIAN AI is not connected yet. Add the GROQ_API_KEY server secret to enable Free AI chat.", 503);
 
   const db = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authHeader } },
@@ -181,41 +181,34 @@ Deno.serve(async (req: Request) => {
       "Authenticated business context (JSON): " + JSON.stringify(context),
     ].join("\n\n");
 
-    // GPT-6 models use the Responses API. Keep system instructions separate
-    // from the stored conversation and send only the latest bounded history.
-    const conversationInput = (history || []).reverse().map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
-
-    const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+    // Groq's OpenAI-compatible chat endpoint powers Free-plan conversations.
+    // The provider key stays in Supabase secrets and is never sent to the browser.
+    const aiResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + openAiKey,
+        "Authorization": "Bearer " + groqKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         model,
-        instructions: systemPrompt,
-        input: conversationInput,
-        reasoning: { effort: "medium" },
-        max_output_tokens: 1800,
-        store: false,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...conversationInput,
+        ],
+        max_completion_tokens: 1600,
+        stream: false,
       }),
     });
 
     if (!aiResponse.ok) {
-      const details = await aiResponse.text();
-      console.error("AI provider request failed", aiResponse.status, details.slice(0, 500));
-      return fail("The AI provider could not complete this request. Check the server model and key configuration.", 502);
+      const status = aiResponse.status;
+      console.error("MERIDIAN model provider returned status", status);
+      if (status === 429) return fail("MERIDIAN has reached the free AI provider's usage limit. Please wait and try again later.", 429);
+      if (status === 401 || status === 403) return fail("MERIDIAN's AI provider key is not accepted. Check the GROQ_API_KEY server secret.", 503);
+      return fail("The AI provider could not complete this request. Please try again shortly.", 502);
     }
     const aiData = await aiResponse.json();
-    const outputText = (aiData.output || [])
-      .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content || [])
-      .filter((part: { type?: string }) => part.type === "output_text")
-      .map((part: { text?: string }) => part.text || "")
-      .join("\n");
-    const answer = (aiData.output_text || outputText).trim();
+    const answer = String(aiData.choices?.[0]?.message?.content || "").trim();
     if (!answer) return fail("The AI provider returned an empty response. Please try again.", 502);
 
     const { error: saveAssistantError } = await db.from("assistant_messages").insert({
