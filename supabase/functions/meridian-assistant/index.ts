@@ -214,7 +214,7 @@ Deno.serve(async (req: Request) => {
       .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content || [])
       .filter((part: { type?: string }) => part.type === "output_text")
       .map((part: { text?: string }) => part.text || "")
-      .join("\\n");
+      .join("\n");
     const answer = (aiData.output_text || outputText).trim();
     if (!answer) return fail("The AI provider returned an empty response. Please try again.", 502);
 
