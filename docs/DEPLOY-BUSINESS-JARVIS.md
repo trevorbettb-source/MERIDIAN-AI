@@ -1,5 +1,7 @@
 # Deploy the MERIDIAN Business JARVIS assistant
 
+> Current checkpoint (23 Dec 2026): the assistant database migration is applied to the MERIDIAN Supabase project and the `meridian-assistant` Edge Function is deployed with JWT verification enabled. The `OPENAI_API_KEY` secret still needs to be added, and the frontend branch still needs review and publication. Do not treat the assistant as live until the key is configured and an authenticated end-to-end test passes.
+
 This adds a real, read-only AI assistant to the authenticated workspace. It uses the signed-in user's Supabase JWT and Row Level Security; it does not use the service-role key.
 
 ## 1. Apply the database migration
