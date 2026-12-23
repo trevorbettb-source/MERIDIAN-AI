@@ -53,6 +53,10 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (memberError || !membership) return fail("You do not have access to this business.", 403);
 
+    const { data: allowed, error: quotaError } = await db.rpc("consume_assistant_quota");
+    if (quotaError) return fail("The assistant request limit could not be checked. Try again shortly.", 503);
+    if (!allowed) return fail("You've reached the assistant usage limit. Please wait a moment and try again later.", 429);
+
     const { data: business, error: businessError } = await db
       .from("businesses")
       .select("id, name, industry, country_code, currency_code")
