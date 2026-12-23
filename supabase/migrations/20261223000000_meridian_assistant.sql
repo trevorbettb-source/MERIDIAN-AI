@@ -105,6 +105,9 @@ declare
 begin
   if auth.uid() is null then return false; end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 0));
+  delete from public.assistant_request_events where created_at < now() - interval '2 days';
+
   select count(*) into recent_count
   from public.assistant_request_events
   where user_id = auth.uid() and created_at > now() - interval '1 minute';
