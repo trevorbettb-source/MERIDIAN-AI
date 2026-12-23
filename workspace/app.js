@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),root=$('#root');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let user,biz,page='Overview',days=30;
+let user,biz,page='Overview',days=30,assistantThreadId=null;
 const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:biz.currency_code}).format(n);
 const gate=h=>root.innerHTML=`<main class="gate">${h}<p id="msg" role="alert"></p></main>`;
 const submit=(el,fn)=>el.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await fn(Object.fromEntries(new FormData(el)),new FormData(el),b)}catch(x){el.querySelector('.err')?.replaceChildren(x.message);if($('#msg'))$('#msg').textContent=x.message}b.disabled=false};
@@ -32,7 +32,7 @@ function shell(){root.innerHTML=`<button class="top" aria-label="Toggle menu">�
 $('.top').onclick=()=>document.body.classList.toggle('nav');
 $('aside').onclick=e=>{if(!e.target.dataset.p)return;page=e.target.dataset.p;if(innerWidth<=760)document.body.classList.remove('nav');render()};render()}
 async function render(){document.querySelectorAll('[data-p]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.p===page));const at=page,v=$('#view');v.innerHTML='<p>Loading…</p>';
-try{if(at==='Overview')await overview(v,at);else if(at==='Intelligence')await intelligence(v,at);else if(T[at])await records(v,at);else if(at==='Settings'){v.innerHTML=`<h1>Settings</h1><p>${esc(biz.name)} · ${esc(biz.country_code)} · ${esc(biz.currency_code)}</p><div class="row"><button id="out">Sign out</button></div>`;$('#out').onclick=async()=>{await db.auth.signOut();location.reload()}}else v.innerHTML=`<h1>${at}</h1><p>In development. ${SOON[at]}</p>`}catch(x){v.innerHTML=`<p role="alert">${esc(x.message)}</p>`}}
+try{if(at==='Overview')await overview(v,at);else if(at==='Intelligence')await intelligence(v,at);else if(at==='AI Assistant')await assistant(v,at);else if(T[at])await records(v,at);else if(at==='Settings'){v.innerHTML=`<h1>Settings</h1><p>${esc(biz.name)} · ${esc(biz.country_code)} · ${esc(biz.currency_code)}</p><div class="row"><button id="out">Sign out</button></div>`;$('#out').onclick=async()=>{await db.auth.signOut();location.reload()}}else v.innerHTML=`<h1>${at}</h1><p>In development. ${SOON[at]}</p>`}catch(x){v.innerHTML=`<p role="alert">${esc(x.message)}</p>`}}
 
 async function overview(v,at){const[o,p,ex]=await Promise.all([all('orders',biz.id),all('products',biz.id),all('expenses',biz.id).catch(()=>null)]);if(page!==at)return;
 const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1);const prev=new Date(start);prev.setDate(prev.getDate()-days);
@@ -47,6 +47,30 @@ ${rev?`<svg viewBox="0 0 ${days*10} 100" preserveAspectRatio="none" role="img" a
 <h2>Needs your attention</h2>${[[low.length,'low-stock products','Inventory'],[wait.length,'orders to process','Orders'],[due.length,'unpaid orders','Orders']].filter(a=>a[0]).map(([n,t,g])=>`<div class="row">${n} ${t}<button data-go="${g}">Review</button></div>`).join('')||'<p>Nothing is waiting on you.</p>'}`;
 v.querySelector('select').onchange=e=>{days=+e.target.value;render()};v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{page=b.dataset.go;render()})}
 
+
+async function assistant(v,at){
+  const starters=['Give me a summary of my business this month.','Which products need attention?','What should I focus on today?','Explain my unpaid orders.'];
+  v.innerHTML='<section class="jarvis"><header class="jarvis-head"><div><p class="eyebrow">MERIDIAN · BUSINESS INTELLIGENCE</p><h1>Your business has a mind behind it.</h1><p class="muted">Ask about your business in plain language. MERIDIAN uses a limited summary of your workspace records to answer.</p></div><span class="live-pill"><i></i> Private workspace</span></header><div class="jarvis-disclosure">Your question and a limited business summary are sent to the AI provider configured by the workspace administrator. Customer phone numbers and email addresses are not included.</div><div class="jarvis-messages" id="jarvisMessages" aria-live="polite"></div><div class="jarvis-starters">'+starters.map((s,i)=>'<button type="button" data-starter="'+i+'">'+esc(s)+'</button>').join('')+'</div><form class="jarvis-compose" id="jarvisForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Ask MERIDIAN anything about your business…"></textarea><button type="submit">Send ↗</button></form><p class="jarvis-note">MERIDIAN can analyse and explain information. It cannot place orders, send messages or change records yet.</p></section>';
+  const messages=$('#jarvisMessages');
+  const add=(role,content)=>{const el=document.createElement('article');el.className='jarvis-message '+role;const who=document.createElement('span');who.className='jarvis-who';who.textContent=role==='user'?'YOU':'MERIDIAN';const body=document.createElement('p');body.textContent=content;el.append(who,body);messages.append(el);messages.scrollTop=messages.scrollHeight;return el};
+  if(assistantThreadId){
+    const history=ok(await db.from('assistant_messages').select('role,content').eq('thread_id',assistantThreadId).order('created_at',{ascending:true}).limit(40));
+    history.forEach(m=>add(m.role,m.content));
+  }
+  v.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{const t=$('#jarvisForm textarea');t.value=starters[+b.dataset.starter];t.focus()});
+  $('#jarvisForm').onsubmit=async e=>{
+    e.preventDefault();const form=e.currentTarget,field=form.querySelector('textarea'),button=form.querySelector('button'),message=field.value.trim();
+    if(!message||button.disabled)return;
+    button.disabled=true;field.disabled=true;add('user',message);field.value='';
+    const pending=add('assistant','Thinking through your business data…');pending.classList.add('pending');
+    try{
+      const {data,error}=await db.functions.invoke('meridian-assistant',{body:{business_id:biz.id,thread_id:assistantThreadId,message}});
+      if(error)throw error;if(!data?.answer)throw new Error('MERIDIAN did not return an answer.');
+      assistantThreadId=data.thread_id;pending.remove();add('assistant',data.answer);
+    }catch(x){pending.remove();add('assistant','I could not reach the MERIDIAN AI service. '+(x.message||'Check that the secure assistant function is deployed and its AI key is configured.'))}
+    finally{button.disabled=false;field.disabled=false;field.focus()}
+  };
+}
 async function intelligence(v,at){
   const [orders,products,customers,expenses]=await Promise.all([all('orders',biz.id),all('products',biz.id),all('customers',biz.id),all('expenses',biz.id).catch(()=>null)]);
   if(page!==at)return;
