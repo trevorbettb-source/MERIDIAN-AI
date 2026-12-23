@@ -19,7 +19,7 @@ function priorities(d){gate(`<h1>What should MERIDIAN help with?</h1><form>${['C
 submit($('form'),async(_,f)=>{const step=t=>$('#steps').insertAdjacentHTML('beforeend',`<p>✓ ${t}</p>`);const p=f.getAll('p');gate('<h1>Preparing your business.</h1><div id="steps"></div>');
 try{const id=ok(await db.rpc('create_business',{business_name:d.name,business_industry:IND[d.industry]||'other'}));ok(await db.from('businesses').update({currency_code:d.currency,country_code:d.country}).eq('id',id));ok(await db.auth.updateUser({data:{meridian:{industry:d.industry,size:d.size,mode:d.mode,priorities:p}}}));step('Business profile and regional settings saved');biz=await myBusiness(user.id);step('Workspace loaded');$('#steps').insertAdjacentHTML('afterend','<button id="enter">Enter MERIDIAN</button>');$('#enter').onclick=shell}catch(x){$('#msg').textContent=x.message}})}
 
-const PAGES=['Overview','Intelligence','AI Assistant','Customers','Sales','Orders','Inventory','Finance','Marketing','Automations','Team','Reports','Settings'];
+const PAGES=['Overview','Intelligence','Business Brain','Customers','Sales','Orders','Inventory','Finance','Marketing','Automations','Team','Reports','Settings'];
 const STATUS=['awaiting_payment','processing','ready_to_ship','shipped','delivered','cancelled'],MONEY=['total','price','cost_price','amount'];
 const T={Customers:['customers','Your first customer is waiting.',[['full_name','Name'],['phone','Phone'],['email','Email'],['notes','Notes']]],
 Orders:['orders','Your first order is waiting.',[['order_number','Order'],['customer','Customer'],['total','Total'],['status','Status'],['payment_status','Payment']]],
@@ -32,7 +32,7 @@ function shell(){root.innerHTML=`<button class="top" aria-label="Toggle menu">�
 $('.top').onclick=()=>document.body.classList.toggle('nav');
 $('aside').onclick=e=>{if(!e.target.dataset.p)return;page=e.target.dataset.p;if(innerWidth<=760)document.body.classList.remove('nav');render()};render()}
 async function render(){document.querySelectorAll('[data-p]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.p===page));const at=page,v=$('#view');v.innerHTML='<p>Loading…</p>';
-try{if(at==='Overview')await overview(v,at);else if(at==='Intelligence')await intelligence(v,at);else if(at==='AI Assistant')await assistant(v,at);else if(T[at])await records(v,at);else if(at==='Settings'){v.innerHTML=`<h1>Settings</h1><p>${esc(biz.name)} · ${esc(biz.country_code)} · ${esc(biz.currency_code)}</p><div class="row"><button id="out">Sign out</button></div>`;$('#out').onclick=async()=>{await db.auth.signOut();location.reload()}}else v.innerHTML=`<h1>${at}</h1><p>In development. ${SOON[at]}</p>`}catch(x){v.innerHTML=`<p role="alert">${esc(x.message)}</p>`}}
+try{if(at==='Overview')await overview(v,at);else if(at==='Intelligence')await intelligence(v,at);else if(at==='Business Brain')await freeAssistant(v,at);else if(T[at])await records(v,at);else if(at==='Settings'){v.innerHTML=`<h1>Settings</h1><p>${esc(biz.name)} · ${esc(biz.country_code)} · ${esc(biz.currency_code)}</p><div class="row"><button id="out">Sign out</button></div>`;$('#out').onclick=async()=>{await db.auth.signOut();location.reload()}}else v.innerHTML=`<h1>${at}</h1><p>In development. ${SOON[at]}</p>`}catch(x){v.innerHTML=`<p role="alert">${esc(x.message)}</p>`}}
 
 async function overview(v,at){const[o,p,ex]=await Promise.all([all('orders',biz.id),all('products',biz.id),all('expenses',biz.id).catch(()=>null)]);if(page!==at)return;
 const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1);const prev=new Date(start);prev.setDate(prev.getDate()-days);
@@ -48,28 +48,73 @@ ${rev?`<svg viewBox="0 0 ${days*10} 100" preserveAspectRatio="none" role="img" a
 v.querySelector('select').onchange=e=>{days=+e.target.value;render()};v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{page=b.dataset.go;render()})}
 
 
-async function assistant(v,at){
-  const starters=['Give me a summary of my business this month.','Which products need attention?','What should I focus on today?','Explain my unpaid orders.'];
-  v.innerHTML='<section class="jarvis"><header class="jarvis-head"><div><p class="eyebrow">MERIDIAN · BUSINESS INTELLIGENCE</p><h1>Your business has a mind behind it.</h1><p class="muted">Ask about your business in plain language. MERIDIAN uses a limited summary of your workspace records to answer.</p></div><span class="live-pill"><i></i> Private workspace</span></header><div class="jarvis-disclosure">Your question and a limited business summary are sent to the AI provider configured by the workspace administrator. Customer phone numbers and email addresses are not included.</div><div class="jarvis-messages" id="jarvisMessages" aria-live="polite"></div><div class="jarvis-starters">'+starters.map((s,i)=>'<button type="button" data-starter="'+i+'">'+esc(s)+'</button>').join('')+'</div><form class="jarvis-compose" id="jarvisForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Ask MERIDIAN anything about your business…"></textarea><button type="submit">Send ↗</button></form><p class="jarvis-note">MERIDIAN can analyse and explain information. It cannot place orders, send messages or change records yet.</p></section>';
-  const messages=$('#jarvisMessages');
-  const add=(role,content)=>{const el=document.createElement('article');el.className='jarvis-message '+role;const who=document.createElement('span');who.className='jarvis-who';who.textContent=role==='user'?'YOU':'MERIDIAN';const body=document.createElement('p');body.textContent=content;el.append(who,body);messages.append(el);messages.scrollTop=messages.scrollHeight;return el};
-  if(assistantThreadId){
-    const history=ok(await db.from('assistant_messages').select('role,content').eq('thread_id',assistantThreadId).order('created_at',{ascending:true}).limit(40));
-    history.forEach(m=>add(m.role,m.content));
-  }
-  v.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{const t=$('#jarvisForm textarea');t.value=starters[+b.dataset.starter];t.focus()});
-  $('#jarvisForm').onsubmit=async e=>{
-    e.preventDefault();const form=e.currentTarget,field=form.querySelector('textarea'),button=form.querySelector('button'),message=field.value.trim();
-    if(!message||button.disabled)return;
-    button.disabled=true;field.disabled=true;add('user',message);field.value='';
-    const pending=add('assistant','Thinking through your business data…');pending.classList.add('pending');
-    try{
-      const {data,error}=await db.functions.invoke('meridian-assistant',{body:{business_id:biz.id,thread_id:assistantThreadId,message}});
-      if(error)throw error;if(!data?.answer)throw new Error('MERIDIAN did not return an answer.');
-      assistantThreadId=data.thread_id;pending.remove();add('assistant',data.answer);
-    }catch(x){pending.remove();add('assistant','I could not reach the MERIDIAN AI service. '+(x.message||'Check that the secure assistant function is deployed and its AI key is configured.'))}
-    finally{button.disabled=false;field.disabled=false;field.focus()}
+async function freeAssistant(v,at){
+  const [orders,products,customers,expenses]=await Promise.all([
+    all('orders',biz.id),all('products',biz.id),all('customers',biz.id),
+    all('expenses',biz.id).catch(()=>null)
+  ]);
+  if(page!==at)return;
+  const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+  const active=orders.filter(o=>o.status!=='cancelled');
+  const paid=active.filter(o=>o.payment_status==='paid');
+  const monthPaid=paid.filter(o=>new Date(o.created_at)>=monthStart);
+  const total=a=>a.reduce((n,x)=>n+Number(x.total||0),0);
+  const revenue=total(monthPaid),unpaid=active.filter(o=>['unpaid','pending','failed'].includes(o.payment_status));
+  const low=products.filter(p=>p.is_active&&Number(p.stock_quantity||0)<=Number(p.low_stock_threshold||0));
+  const zero=products.filter(p=>p.is_active&&Number(p.stock_quantity||0)<=0);
+  const waiting=active.filter(o=>['pending','awaiting_payment','processing'].includes(o.status));
+  const monthExpenses=expenses?expenses.filter(e=>e.expense_date&&new Date(e.expense_date+'T00:00:00')>=monthStart).reduce((n,e)=>n+Number(e.amount||0),0):null;
+  const byCustomer=new Map();
+  paid.forEach(o=>{if(o.customer_id)byCustomer.set(o.customer_id,(byCustomer.get(o.customer_id)||0)+1)});
+  const repeat=[...byCustomer.values()].filter(n=>n>1).length;
+  const fmt=n=>money(n);
+  const starters=['Summarise my business this month.','Which products need attention?','What payments are outstanding?','What should I focus on today?'];
+  v.innerHTML='<section class="jarvis"><header class="jarvis-head"><div><p class="eyebrow">MERIDIAN · BUSINESS BRAIN</p><h1>Your business intelligence, without the bill.</h1><p class="muted">A free, private analysis engine using your connected workspace records. It works without an AI subscription or API credits.</p></div><span class="live-pill"><i></i> Local analysis</span></header>'+
+    '<div class="jarvis-disclosure">Your questions are answered with transparent business calculations in this workspace. No AI provider is called and no API credits are used. This is rules-based analysis, not a generative AI model.</div>'+
+    '<div class="intel-grid">'+[['Paid revenue this month',fmt(revenue),'Paid orders only'],['Orders this month',monthPaid.length,'Paid orders'],['Outstanding payments',fmt(total(unpaid)),unpaid.length+' orders'],['Low-stock products',low.length,'At or below threshold'],['Customers',customers.length,'Records in your workspace'],['Expenses this month',monthExpenses===null?'Not available':fmt(monthExpenses),monthExpenses===null?'Expense records unavailable':'Recorded expenses']].map(c=>'<article class="intel-card"><span>'+esc(c[0])+'</span><strong>'+esc(c[1])+'</strong><small>'+esc(c[2])+'</small></article>').join('')+'</div>'+
+    '<div class="jarvis-messages" id="brainMessages" aria-live="polite"></div><div class="jarvis-starters">'+starters.map((s,i)=>'<button type="button" data-brain-starter="'+i+'">'+esc(s)+'</button>').join('')+'</div>'+
+    '<form class="jarvis-compose" id="brainForm"><textarea name="message" rows="2" maxlength="1000" required placeholder="Ask about sales, stock, payments, expenses or customers…"></textarea><button type="submit">Analyse ↗</button></form>'+
+    '<p class="jarvis-note">No paid AI required. Analysis is based on the records currently saved in this workspace. MERIDIAN will never invent missing figures.</p></section>';
+  const messages=$('#brainMessages');
+  const add=(role,content)=>{const el=document.createElement('article');el.className='jarvis-message '+role;const who=document.createElement('span');who.className='jarvis-who';who.textContent=role==='user'?'YOU':'MERIDIAN BUSINESS BRAIN';const body=document.createElement('p');body.textContent=content;el.append(who,body);messages.append(el);messages.scrollTop=messages.scrollHeight;};
+  const focus=()=>{
+    const tasks=[];
+    if(zero.length)tasks.push(zero.length+' product(s) are out of stock. Check replenishment first.');
+    else if(low.length)tasks.push(low.length+' product(s) are at or below their low-stock threshold. Review inventory.');
+    if(unpaid.length)tasks.push(unpaid.length+' order(s) have outstanding payment. Follow up and verify payment before fulfilment.');
+    if(waiting.length)tasks.push(waiting.length+' order(s) may need processing or a status update.');
+    if(!tasks.length)tasks.push('No urgent stock, payment or order-processing warning was found in the records available.');
+    return 'Recommended priorities:\n• '+tasks.join('\n• ');
   };
+  const answer=q=>{
+    const s=q.toLowerCase();
+    if(/stock|inventor|product|replenish/.test(s)){
+      if(!products.length)return 'There are no product records yet. Add products and stock quantities in Inventory to enable stock analysis.';
+      if(!low.length)return 'I found '+products.filter(p=>p.is_active).length+' active product(s), and none are at or below their recorded low-stock threshold.';
+      return 'Inventory needs attention. '+low.length+' product(s) are at or below their low-stock threshold.'+(zero.length?' '+zero.length+' are currently at zero stock.':'')+'\n'+low.slice(0,12).map(p=>'• '+p.name+': '+Number(p.stock_quantity||0)+' in stock (threshold '+Number(p.low_stock_threshold||0)+')').join('\n');
+    }
+    if(/unpaid|payment|outstanding|collect/.test(s)){
+      return unpaid.length?'There are '+unpaid.length+' order(s) with payment marked unpaid, pending or failed, totalling '+fmt(total(unpaid))+'. Review each order and confirm payment with your payment provider before marking it paid.':'No outstanding payments are recorded. This only reflects the payment statuses saved in MERIDIAN.';
+    }
+    if(/expense|profit|cash|cost|margin/.test(s)){
+      if(monthExpenses===null)return 'Expense records are not available, so I cannot calculate an operating result. Add expenses in Finance to compare recorded expenses with paid revenue.';
+      return 'This month, recorded paid revenue is '+fmt(revenue)+' and recorded expenses are '+fmt(monthExpenses)+'. The difference is '+fmt(revenue-monthExpenses)+'. This is only revenue minus recorded expenses, not verified net profit: cost of goods, taxes, fees and other unrecorded costs may be missing.';
+    }
+    if(/customer|repeat|loyal|buyer/.test(s)){
+      return 'There are '+customers.length+' customer record(s). I can identify '+repeat+' repeat customers from paid orders linked to customer IDs. Consider reviewing those relationships for retention opportunities.';
+    }
+    if(/order|fulfil|process|deliver/.test(s)){
+      return 'There are '+active.length+' non-cancelled order(s), including '+waiting.length+' with a status that may need processing. '+unpaid.length+' also have outstanding payment status. Review the Orders page before dispatch.';
+    }
+    if(/focus|today|priorit|recommend|should i|next step/.test(s))return focus();
+    if(/summary|business|month|revenue|sales|how.*doing/.test(s)){
+      return 'Business snapshot for this month:\n• Paid revenue: '+fmt(revenue)+' across '+monthPaid.length+' paid order(s).\n• Outstanding payments: '+unpaid.length+' order(s), '+fmt(total(unpaid))+'.\n• Low-stock products: '+low.length+'.\n• Orders needing a status check: '+waiting.length+'.\n• Customers: '+customers.length+' records; '+repeat+' repeat customers identified from paid orders.'+(monthExpenses===null?'\n• Expenses: not available.':'\n• Recorded expenses: '+fmt(monthExpenses)+'. Revenue less recorded expenses: '+fmt(revenue-monthExpenses)+' (not net profit).');
+    }
+    return 'I can currently analyse your saved sales and orders, inventory, payment status, expenses and customer activity. Try asking: “Summarise my business this month”, “Which products need attention?”, “What payments are outstanding?” or “What should I focus on today?”';
+  };
+  add('assistant','I’m ready. I can analyse the business records in this workspace without calling a paid AI service. Ask me about sales, inventory, payments, expenses, customers or your next priorities.');
+  v.querySelectorAll('[data-brain-starter]').forEach(b=>b.onclick=()=>{const t=$('#brainForm textarea');t.value=starters[+b.dataset.brainStarter];t.focus()});
+  $('#brainForm').onsubmit=e=>{e.preventDefault();const field=e.currentTarget.querySelector('textarea'),q=field.value.trim();if(!q)return;add('user',q);field.value='';add('assistant',answer(q));};
 }
 async function intelligence(v,at){
   const [orders,products,customers,expenses]=await Promise.all([all('orders',biz.id),all('products',biz.id),all('customers',biz.id),all('expenses',biz.id).catch(()=>null)]);
