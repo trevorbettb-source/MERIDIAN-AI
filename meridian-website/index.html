@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MERIDIAN: Commerce, in rhythm</title>
+<meta name="claude:search" content="A company website for MERIDIAN, an early commerce workspace for shops that sell through chats. Type an order in one sentence to get a receipt with the full sample total, try a counter, then watch a simulated parcel travel on a dotted day-and-night globe from a shop to a buyer’s location. Includes an A to Z country list that sets the currency, a currency converter with dated rates, an on-device encryption preview, a waitlist section and glowing 3D particles.">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#110d17;--text:#f4ead9;--sand:#f2c785;--ember:#ff6a3d;--teal:#4fd6c0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:var(--ink)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font:17px/1.6 Figtree,sans-serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative}
+section{min-height:100vh;min-height:100svh;padding:12vh 7vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px}
+section.right{align-items:flex-end}
+h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.02;text-shadow:0 0 30px var(--ink)}
+h1{font-size:clamp(52px,9.5vw,150px)}h2{font-size:clamp(38px,6vw,92px);max-width:11ch}
+section>p{max-width:36ch;text-shadow:0 0 12px var(--ink),0 0 4px var(--ink)}
+.ln{display:block;white-space:nowrap}h1 i{font-style:normal;display:inline-block;animation:in 1s var(--d) both paused cubic-bezier(.2,.8,.2,1)}
+.go h1 i{animation-play-state:running}@keyframes in{from{opacity:0;transform:translateY(60%) rotateX(-90deg)}}
+button,.btn{font:600 16px Figtree,sans-serif;color:var(--ink);background:var(--sand);border:0;border-radius:40px;padding:13px 24px;cursor:pointer;text-decoration:none;transition:box-shadow .3s,background .3s}
+button:hover,.btn:hover{background:var(--teal);box-shadow:0 0 34px var(--teal)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+nav{position:fixed;z-index:3;top:env(safe-area-inset-top,0);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw}
+nav b{font:22px Gloock,serif;letter-spacing:.14em}nav button{background:#110d17cc;color:var(--text);border:1px solid #f4ead955;padding:8px 16px}
+.glass{background:#1b1526cc;backdrop-filter:blur(14px);border:1px solid #f4ead922;border-radius:24px;padding:24px}
+.console{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;width:min(980px,100%)}
+#log{height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+#log p{background:#f4ead918;padding:9px 15px;border-radius:16px;align-self:flex-start}#log .me{background:var(--ember);color:var(--ink);align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:13px;padding:8px 14px}
+#stock{display:block;font:90px/1.1 Gloock,serif;color:var(--teal)}ul{list-style:none;padding:12px 0;font-size:14px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;width:100%}
+.room{min-height:200px;transition:transform .15s;background:radial-gradient(circle at var(--x,50%) var(--y,0),#ff6a3d40,transparent 60%),#1b1526cc}
+.room h3{font-size:34px;margin-bottom:10px}
+details{width:min(760px,100%);border-bottom:1px solid #f4ead933;padding:18px 0}summary{cursor:pointer;font:26px/1.2 Gloock,serif}details p{padding-top:10px}
+#end{justify-content:flex-end;align-items:center;text-align:center}
+#cur{position:fixed;z-index:4;left:0;top:0;width:38px;height:38px;margin:-19px;border:1px solid var(--sand);border-radius:50%;pointer-events:none;display:none}
+#load{position:fixed;inset:0;z-index:9;background:var(--ink);display:grid;place-content:center;font:13vw Gloock,serif;color:var(--sand);transition:clip-path .9s cubic-bezier(.8,0,.2,1),visibility 0s .9s;clip-path:circle(150%)}
+#load.off{clip-path:circle(0);visibility:hidden}
+#engine{justify-content:center}.engine{width:min(1000px,100%)}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font-size:14px}.stats b{display:block;font:30px Gloock,serif;color:var(--sand)}#sim{display:block;width:100%;height:270px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}#feed{min-height:100px}
+#clock{position:fixed;z-index:3;left:5vw;bottom:calc(12px + env(safe-area-inset-bottom,0px));font:22px Gloock,serif;color:var(--sand)}
+dialog{margin:15vh auto auto;width:min(480px,92vw);background:#1b1526;color:var(--text);border:1px solid #f4ead944;border-radius:20px;padding:16px}dialog::backdrop{background:#110d17bb;backdrop-filter:blur(6px)}dialog input{width:100%;background:none;color:inherit;border:0;border-bottom:1px solid #f4ead944;padding:10px;font:inherit}#cmds{display:grid;gap:4px;margin-top:10px}#cmds button{background:none;color:var(--text);text-align:left;border-radius:10px}#cmds button:hover,#cmds button:focus{background:#f4ead922;box-shadow:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 90% at var(--sx,5%) var(--sy,100%),var(--sky,#7a343e),transparent 70%)}
+.mq{overflow:hidden;white-space:nowrap;font:11vw/1.15 Gloock,serif;padding:6vh 0;color:var(--sand)}.mq div:last-child{color:transparent;-webkit-text-stroke:1px var(--text)}
+h2{opacity:0;filter:blur(16px);translate:0 50px;transition:opacity 1s,filter 1s,translate 1s}h2.in{opacity:1;filter:none;translate:0}
+#atlas{justify-content:center}.console>div{min-width:0}#globe{display:block;width:100%;max-width:520px;aspect-ratio:1;margin:auto;touch-action:pan-y;cursor:grab}#globe:active{cursor:grabbing}#ghud{font-size:14px;color:var(--teal);text-align:center}#gname{display:block;font:40px/1.2 Gloock,serif;color:var(--sand);margin-top:20px}
+@media(pointer:fine){#cur{display:block}}
+@media(max-width:760px){section{justify-content:flex-end;padding:90px 6vw 8vh}section.right{align-items:flex-start}#counter,#rooms,#faq{justify-content:center}#end{justify-content:flex-end}.console{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#cur{display:none}}
+:root{--ink:#0a1220;--sand:#e9c27e}body::before{opacity:.35}.glass{border-radius:12px;background:#121d30e6}.room{background:radial-gradient(circle at var(--x,50%) var(--y,0),#4fd6c025,transparent 60%),#121d30e6}button,.btn{border-radius:8px}.btn,#order,#rush{translate:none!important}.ghost{background:none;color:var(--text);border:1px solid #f4ead966}.actions{display:flex;flex-wrap:wrap;gap:12px}h1{font-size:clamp(46px,7.5vw,112px)}h2{font-size:clamp(34px,4.5vw,64px);max-width:16ch}#cur,#clock{display:none}
+nav{top:0;padding:calc(14px + env(safe-area-inset-top,0px)) 5vw 14px;background:#0a1220e6;backdrop-filter:blur(12px);border-bottom:1px solid #f4ead922}nav .links{display:flex;gap:28px}nav a:not(.btn),footer a{color:var(--text);text-decoration:none;font-size:15px}nav a:not(.btn):hover,footer a:hover{color:var(--teal)}nav .btn{padding:8px 16px;font-size:14px}
+footer{background:#070d18;border-top:1px solid #f4ead922;padding:56px 7vw 72px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px}footer b{font:22px Gloock,serif;letter-spacing:.14em}footer h4{margin-bottom:10px}footer a{display:block;padding:4px 0}footer button{display:block;margin-bottom:8px;padding:6px 14px;font-size:14px;background:none;color:var(--text);border:1px solid #f4ead944}footer small{grid-column:1/-1;opacity:.65}
+@media(max-width:760px){nav .links{display:none}#about{justify-content:center}}
+.vault{width:min(520px,100%);display:grid;gap:12px}select,.vault input,.vault textarea{padding:8px;border-radius:8px;border:1px solid #f4ead944;background:#0a1220;color:var(--text);font:inherit;max-width:100%}.vault input,.vault textarea{display:block;width:100%}#vmsg{font-size:14px;word-break:break-word}@media(max-width:760px){#privacy{justify-content:center}}
+.track{display:flex;align-items:center;gap:10px;font-size:14px}.track div{flex:1;height:2px;background:#f4ead955;position:relative;margin:0 14px}.track i{position:absolute;left:0;top:-16px;margin-left:-12px;font-style:normal;font-size:22px}#status{text-align:center;color:var(--sand)}@media(max-width:760px){.glass,nav{backdrop-filter:none}#join{justify-content:center}}
+.say{display:flex;flex-wrap:wrap;gap:10px;width:min(640px,100%)}.say input{flex:1;min-width:220px;padding:14px 18px;border-radius:8px;border:1px solid var(--sand);background:#0a1220;color:var(--text);font:18px Figtree,sans-serif}#receipt{width:min(380px,100%);background:#f6efe2;color:#1b1526;padding:22px 22px 36px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%}#receipt[hidden]{display:none}#receipt li,#receipt .sum{display:flex;justify-content:space-between;gap:12px}#receipt li{border-bottom:1px dashed #1b152655;padding:6px 0}#receipt .sum{font:28px Gloock,serif;padding-bottom:10px}#receipt button{display:block;width:100%;margin-top:14px;background:#1b1526;color:#f6efe2}.print{animation:print .9s steps(14) both}@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@media(max-width:760px){#quick{justify-content:center}}
+#out{font:40px/1.2 Gloock,serif;color:var(--teal);overflow-wrap:anywhere}@media(max-width:760px){#convert{justify-content:center}}
+
+/* Account access */
+#account{width:min(460px,92vw);max-height:88svh;overflow:auto;background:#101b2d;color:var(--text);border:1px solid #e9c27e66;border-radius:18px;padding:28px;box-shadow:0 28px 100px #0009}
+#account::backdrop{background:#030813d9;backdrop-filter:blur(10px)}
+#account h2{opacity:1;filter:none;translate:none;font-size:clamp(30px,5vw,46px);max-width:none;margin:10px 0}
+#account p{font-size:14px;color:#c6cbd4;margin:8px 0 18px}
+.auth-tabs{display:flex;gap:8px;margin:18px 0}.auth-tabs button{flex:1;background:#ffffff10;color:var(--text);border:1px solid #ffffff22}.auth-tabs button[aria-pressed=true]{background:var(--sand);color:var(--ink)}
+.auth-field{display:grid;gap:6px;margin:13px 0;font-size:13px}.auth-field input{width:100%;padding:13px 14px;border-radius:8px;border:1px solid #ffffff30;background:#081321;color:var(--text);font:16px Figtree,sans-serif}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.auth-actions button{flex:1}.auth-link{background:none!important;color:var(--sand)!important;padding:8px 0!important;border:0!important;text-decoration:underline}
+#auth-message{min-height:24px;font-size:13px;color:var(--teal);overflow-wrap:anywhere}#auth-close{float:right;background:#ffffff12;color:var(--text);padding:7px 12px}
+@media(max-width:760px){#account{padding:22px}}
+</style>
+</head>
+<body>
+<div id="load" aria-hidden="true"><span id="pct">0%</span></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="cur"></div>
+<div id="clock" aria-hidden="true">06:40</div>
+<dialog id="pal" aria-label="Commands"><input id="q" placeholder="Type a command" aria-label="Type a command"><div id="cmds"></div></dialog>
+<nav aria-label="Main"><b>MERIDIAN</b><span class="links"><a href="#rooms">Product</a><a href="#atlas">Live map</a><a href="#convert">Converter</a><a href="#about">Company</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></span><span class="actions"><button class="ghost" id="open-login" type="button">Log in</button><button id="open-signup" type="button">Create account</button></span></nav>
+<main>
+<section data-k="0" data-x=".45" data-o=".9"><h1 aria-label="Commerce, in rhythm."></h1><p>One workspace for chats, orders, stock and payments, designed for independent shops. Currently an early prototype.</p><div class="actions"><a class="btn" href="#quick">Order in one sentence</a><a class="btn ghost" href="#join">Join the waitlist</a></div></section>
+<section id="quick" data-k="0" data-x="0" data-o=".25"><h2>Skip the form.</h2><p>No account and no long checkout. Type your order like a text and see the full total, delivery included, before anything happens.</p><div class="say"><input id="sent" aria-label="Your order in one sentence" placeholder="2 totes and a co-ord to Japan" autocomplete="off"><button id="make">Show my total</button></div><div class="chips"><button class="eg">2 totes to Japan</button><button class="eg">a co-ord and 3 totes to Brazil</button></div><p id="sorry" aria-live="polite"></p><div id="receipt" hidden><b>MERIDIAN sample receipt</b><div id="rto"></div><ul id="rlines"></ul><div class="sum">Total <span id="rtotal"></span></div><small>Rough sample prices. Nothing is charged.</small><button id="ship">Send it and watch</button></div></section>
+<section data-k="1" data-x=".45" data-o=".9"><h2>A message lands.</h2><p>Your customer asks. The chat sits beside their number and order history.</p></section>
+<section class="right" data-k="2" data-x="-.45" data-o=".9"><h2>It becomes a parcel.</h2><p>Turn the chat into an order, reserve the stock and follow it to the door.</p></section>
+<section data-k="3" data-x=".45" data-o=".9"><h2>Every payment shows.</h2><p>See what’s collected, what’s still owed and what you spent.</p></section>
+
+<div class="mq" aria-hidden="true"><div></div><div></div></div>
+<section id="counter" data-k="4" data-x="0" data-o=".4">
+<h2>Try the product.</h2><p>A scripted preview with sample stock. Nothing leaves this page.</p>
+<div class="console">
+<div class="glass"><div id="log" aria-live="polite"><p>Hi! I love the linen co-ord.</p></div>
+<div class="chips"><button data-q="0">Is sand available?</button><button data-q="1">Do you deliver to me?</button><button data-q="2">How much is the tote?</button></div></div>
+<div class="glass">Linen co-ord, Sand<span id="stock">4</span><p>in stock at <span id="price">USD 52</span></p><br><button id="order">Create order</button><ul id="orders" aria-live="polite"></ul>Order value: <b id="total">USD 0</b></div>
+</div>
+</section>
+<section id="atlas" data-k="4" data-x="0" data-o=".18"><h2>Watch it arrive.</h2><p>A simulated delivery from the shop’s country to the buyer’s. Drag the globe to turn it.</p><div class="console"><div class="glass"><canvas id="globe" role="img" aria-label="Globe showing a parcel travelling from the shop to the buyer"></canvas><div class="track"><span>Shop</span><div><i id="box">📦</i></div><span>Buyer</span></div><p id="status" aria-live="polite"></p></div><div class="glass"><p><label>Shop’s country <select id="shopc"></select></label></p><p><label>Buyer’s country <select id="loc"></select></label></p><div class="chips"><button id="geo">Use my location</button><button id="pick">Set on globe</button></div><p><label>Currency <select id="ccy"></select></label><br><small>Set by country. Rough sample prices, not live rates.</small></p><button id="send">Send a parcel</button></div></div></section>
+<section id="convert" data-k="4" data-x="0" data-o=".18"><h2>Money converter.</h2><p>See what a price is worth in another currency. It converts numbers only and moves no money.</p><div class="glass vault"><label>Amount<input id="amt" type="number" min="0" value="100" inputmode="decimal"></label><div class="chips"><select id="cf" aria-label="From currency"></select><button id="swap">Swap</button><select id="ct" aria-label="To currency"></select></div><span id="out" aria-live="polite"></span><label>Rate (change it to use your bank’s)<input id="fxr" type="number" min="0" step="any" inputmode="decimal"></label><p id="fxn"></p></div></section>
+<section id="rooms" data-k="4" data-x="0" data-o=".35"><h2>One workspace, six tools.</h2>
+<div class="rooms">
+<article class="glass room"><h3>Inbox</h3><p>Conversations with customer details close at hand.</p></article>
+<article class="glass room"><h3>Orders</h3><p>From awaiting payment to delivered.</p></article>
+<article class="glass room"><h3>Products</h3><p>Prices, stock and low-stock warnings.</p></article>
+<article class="glass room"><h3>Customers</h3><p>A directory of the people who buy from you.</p></article>
+<article class="glass room"><h3>Finance</h3><p>Money in, money owed and expenses.</p></article>
+<article class="glass room"><h3>Assistant</h3><p>A sales helper preview with scripted replies.</p></article>
+</div></section>
+<section id="about" data-k="4" data-x="0" data-o=".18"><h2>About MERIDIAN</h2><p>Many small shops run their business from a chat thread. We’re building one clear place to keep track of it.</p><div class="rooms"><article class="glass"><h3>Clear money</h3><p>What’s paid and what’s owed stay separate and visible.</p></article><article class="glass"><h3>Honest progress</h3><p>We say what works today and what is still a preview.</p></article><article class="glass"><h3>Made for small teams</h3><p>Simple enough to use between customers.</p></article></div></section>
+<section id="privacy" data-k="4" data-x="0" data-o=".18"><h2>Only you hold the key.</h2><p>A working preview of on-device encryption. Your note is never sent to us. Use made-up details and a new passphrase.</p><div class="glass vault"><label>Passphrase, 10 characters or more<input id="pass" type="password" autocomplete="off"></label><label>Private note<textarea id="secret" rows="3"></textarea></label><div class="chips"><button id="lock">Lock and save</button><button id="unlock">Unlock</button><button id="wipe">Delete</button></div><p id="vmsg" aria-live="polite">If you forget the passphrase, nobody can recover the note.</p></div></section>
+<section id="join" data-k="4" data-x="0" data-o=".18"><h2>Be the first shop we feature.</h2><p>Your shop’s story could be here. Try MERIDIAN early and tell us what works and what doesn’t.</p><a class="btn" id="wait" target="_blank" rel="noopener">Join the waitlist</a><p id="wmsg" aria-live="polite"></p></section>
+<section id="faq" data-k="4" data-x="0" data-o=".35"><h2>Frequently asked questions</h2>
+<details><summary>Is it connected to chat and payment apps?</summary><p>Not yet. MERIDIAN is an early prototype and the chats here are samples.</p></details>
+<details><summary>Should I enter real customer details?</summary><p>Please don’t while it’s still a prototype.</p></details>
+</section>
+<section id="end" data-k="5" data-x="0" data-o="1"><p>Sell at your own pace.</p><a class="btn" href="#counter">Try the demo</a></section>
+<footer><div><b>MERIDIAN</b><p>Commerce, in rhythm.<br>Early prototype.</p></div><div><h4>Product</h4><a href="#counter">Demo</a><a href="#rooms">Tools</a><a href="#atlas">Live map</a><a href="#convert">Converter</a></div><div><h4>Company</h4><a href="#about">About</a><a href="#faq">FAQ</a></div><div><h4>Extras</h4><button id="kbtn">Commands</button><button id="snd">Sound off</button></div><small>© 2026 MERIDIAN</small></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ac,burst=0,px=-999,py=-999,CUR='USD',PR=[52,19],CITY='your area';
+const money=n=>new Intl.NumberFormat('en',{style:'currency',currency:CUR,maximumFractionDigits:0}).format(n);
+function note(i,vol=.12,mul=1){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='triangle';o.frequency.value=[262,294,330,392,440,523][i%6]*mul;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.9);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.9)}
+$('#snd').onclick=e=>{if(ac){ac.close();ac=null}else ac=new(window.AudioContext||window.webkitAudioContext)();e.target.textContent=ac?'Sound on':'Sound off';note(0)};
+$('h1').innerHTML=['Commerce,','in rhythm.'].map((w,j)=>'<span class="ln" aria-hidden="true">'+[...w].map((c,i)=>`<i style="--d:${j*.25+i*.04}s">${c===' '?'&nbsp;':c}</i>`).join('')+'</span>').join('');
+let pc=0;const li=setInterval(()=>{pc+=4;$('#pct').textContent=pc+'%';if(pc>=100){clearInterval(li);$('#load').classList.add('off');document.body.classList.add('go')}},35);
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY});
+
+$$('.room').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--x',x*100+'%');c.style.setProperty('--y',y*100+'%');if(!calm)c.style.transform=`perspective(700px) rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*14}deg)`};c.onpointerleave=()=>c.style.transform=''});
+let stock=4,count=0;
+const say=(t,me)=>{const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('#log').append(p);$('#log').scrollTop=1e5};
+$$('[data-q]').forEach(b=>b.onclick=()=>{say(b.textContent,1);setTimeout(()=>{say([stock?`Yes. The sample catalogue shows ${stock} in Sand.`:'Sand is sold out in this sample.',`Yes, this sample shop delivers to ${CITY}. Timing depends on distance.`,'The sample Everyday Tote is '+money(PR[1])+'.'][b.dataset.q]);note(2);burst=.25},450)});
+$('#order').onclick=e=>{if(!stock)return;stock--;count++;$('#stock').textContent=stock;$('#total').textContent=money(count*PR[0]);const l=document.createElement('li');l.textContent=`Order ${count}, awaiting payment`;$('#orders').prepend(l);burst=1;note(count+2);if(!stock){e.target.disabled=true;e.target.textContent='Sold out'}};
+
+async function world(){
+if(!window.THREE)return;
+await document.fonts.load('190px Gloock').catch(()=>{});
+const ren=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true}),pr=Math.min(devicePixelRatio,1.5);ren.setPixelRatio(pr);
+const N=innerWidth<760?7000:20000,R=Math.random,TAU=Math.PI*2;
+const attr=(fn,n=3)=>{const a=new Float32Array(N*n);for(let i=0;i<N;i++)a.set(fn(i),i*n);return new THREE.BufferAttribute(a,n)};
+function draw(w,h,W,paint){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=g.strokeStyle='#fff';g.textAlign='center';g.textBaseline='middle';paint(g);const d=g.getImageData(0,0,w,h).data,pts=[];for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>128)pts.push([x,y]);return()=>{const p=pts[R()*pts.length|0];return[(p[0]+R()*2-w/2)*W/w,-(p[1]+R()*2-h/2)*W/w,(R()-.5)*.35]}}
+const globe=i=>{const a=R()*TAU;if(i%6==0)return[3*Math.cos(a),.9*Math.cos(a)+R()*.04,3*Math.sin(a)*.7];const lo=(R()*12|0)/12*Math.PI,la=Math.acos(2*R()-1),t=i%3?a:la,l=i%3?lo:a;return[2.1*Math.sin(t)*Math.cos(l),2.1*Math.cos(t),2.1*Math.sin(t)*Math.sin(l)]};
+const box=()=>{const p=[R()*2-1,R()*2-1,R()*2-1],k=R()*3|0;p[k]=R()<.5?-1:1;if(R()<.5)p[(k+1)%3]=R()<.5?-1:1;return p.map(v=>v*1.45)};
+const bubble=draw(512,512,4.8,g=>{g.lineWidth=28;g.lineJoin='round';g.beginPath();g.moveTo(100,80);g.arcTo(470,80,470,370,70);g.arcTo(470,370,40,370,70);g.lineTo(190,370);g.lineTo(90,460);g.lineTo(105,370);g.arcTo(40,370,40,80,65);g.arcTo(40,80,470,80,65);g.closePath();g.stroke();[150,255,360].forEach(x=>{g.beginPath();g.arc(x,225,34,0,TAU);g.fill()})});
+const coin=draw(512,512,4.6,g=>{[[230,26],[190,8]].forEach(([r,w])=>{g.lineWidth=w;g.beginPath();g.arc(256,256,r,0,TAU);g.stroke()});g.font='120px Gloock,Georgia';g.fillText('PAID',256,265)});
+const word=draw(1200,240,10,g=>{g.font='200px Gloock,Georgia';g.fillText('MERIDIAN',600,125,1180)});
+const geo=new THREE.BufferGeometry();
+[['position',globe],['b',bubble],['c',box],['d',coin],['e',()=>[(R()-.5)*16,-2.2,(R()-.5)*8]],['f',word]].forEach(([n,fn])=>geo.setAttribute(n,attr(fn)));
+geo.setAttribute('r',attr(()=>[R()],1));
+const U={};'T t B S X Y M P O I'.split(' ').forEach(k=>U[k]={value:0});U.m={value:new THREE.Vector2(99,99)};U.P.value=pr;U.M.value=calm?0:1;U.I.value=calm?0:1;
+const pts=new THREE.Points(geo,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+vertexShader:`attribute vec3 b,c,d,e,f;attribute float r;uniform float T,t,B,S,X,Y,M,P,I;uniform vec2 m;varying float v;
+vec3 ry(vec3 p,float a){float s=sin(a),k=cos(a);return vec3(k*p.x+s*p.z,p.y,k*p.z-s*p.x);}
+void main(){vec3 q=ry(c,t*.45);q=vec3(q.x,q.y*.9-q.z*.43,q.y*.43+q.z*.9);vec3 w=e;w.y+=sin(w.x*1.3+t*1.8)*cos(w.z*1.2+t)*.55;
+vec3 p=mix(ry(position,t*.25),ry(b,sin(t*.6)*.3),clamp(T,0.,1.));p=mix(p,q,clamp(T-1.,0.,1.));p=mix(p,ry(d,sin(t*.8)*.6),clamp(T-2.,0.,1.));p=mix(p,w,clamp(T-3.,0.,1.));p=mix(p,f,clamp(T-4.,0.,1.));
+vec3 n=vec3(sin(r*91.),cos(r*53.),sin(r*27.));p+=n*(abs(sin(T*3.14159))*1.6+B*2.5)*r*M;p+=n*.03*sin(t*2.+r*40.)*M;
+p+=n*I*I*12.*(.3+r);p*=S;p.x+=X;p.y+=Y;vec2 g=p.xy-m;float l=length(g);p.xy+=g/(l+.001)*max(0.,1.-l)*.8*M;
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(2.6+r*4.6)*P*(9./-mv.z);v=r;}`,
+fragmentShader:`uniform float O;varying float v;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;vec3 s=vec3(.95,.78,.52);vec3 k=v<.6?mix(vec3(1.,.42,.24),s,v/.6):mix(s,vec3(.31,.84,.75),(v-.6)/.4);gl_FragColor=vec4(k,(exp(-d*d*45.)+.18*smoothstep(.5,0.,d))*O);}`}));
+pts.frustumCulled=false;const scene=new THREE.Scene();scene.add(pts);
+const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=9;
+const H=3.73;let W;const size=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();W=H*cam.aspect};size();addEventListener('resize',size);
+const S=$$('[data-k]');let last=0;
+(function frame(ms=0){
+const mid=scrollY+innerHeight/2,C=S.map(s=>s.offsetTop+s.offsetHeight/2);let i=0;while(i<S.length-2&&mid>C[i+1])i++;
+let f=Math.min(1,Math.max(0,(mid-C[i])/(C[i+1]-C[i])));f=f*f*(3-2*f);
+const L=a=>S[i].dataset[a]*(1-f)+S[i+1].dataset[a]*f,k=L('k'),mob=cam.aspect<.9;
+U.T.value+=(k-U.T.value)*.08;const wd=Math.min(1,Math.max(0,U.T.value-4));
+U.S.value=Math.min(1,W*1.7/4.8)*(1-wd)+Math.min(1.2,W*1.85/10)*wd;
+U.X.value+=((mob?0:L('x')*W)-U.X.value)*.06;
+U.Y.value+=((mob?1.2*(1-wd):0)-U.Y.value)*.06;
+U.O.value=L('o');U.t.value=(calm?0:ms/1000)+spin;
+const step=Math.round(k);if(step!==last){last=step;burst=.3;note(step)}
+if(document.body.classList.contains('go'))U.I.value*=.955;U.B.value=(burst*=.93)+Math.min(.3,vel*.003);U.m.value.set((px/innerWidth*2-1)*W,(1-py/innerHeight*2)*H);
+ren.render(scene,cam);requestAnimationFrame(frame)})();
+}
+let spin=0;
+addEventListener('pointermove',e=>{if(e.buttons&&!e.target.closest('input'))spin+=e.movementX*.012});
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,summary,input,.glass,dialog')){burst=.9;note(Math.random()*6|0)}});
+addEventListener('scroll',()=>{const p=Math.min(1,scrollY/Math.max(1,document.body.scrollHeight-innerHeight)),m=400+Math.round(p*710);$('#clock').textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},{passive:true});
+const go=id=>$(id).scrollIntoView({behavior:calm?'auto':'smooth'});
+const CMD=[['Go to the counter',()=>go('#counter')],['Create a sample order',()=>{go('#counter');$('#order').click()}],['Spin the world globe',()=>go('#atlas')],['See the six rooms',()=>go('#rooms')],['Turn sound on or off',()=>$('#snd').click()],['Back to sunrise',()=>scrollTo({top:0})]];
+const pal=$('#pal'),q=$('#q');
+const list=()=>$('#cmds').replaceChildren(...CMD.filter(c=>c[0].toLowerCase().includes(q.value.toLowerCase())).map(c=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{pal.close();c[1]()};return b}));
+const menu=()=>{if(pal.open)return pal.close();q.value='';list();pal.showModal()};
+$('#kbtn').onclick=menu;q.oninput=list;
+q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#cmds button')?.click()}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();menu()}});
+const SK=[[122,52,62],[52,74,112],[126,98,38],[140,56,32],[38,32,92]];
+function sky(){const p=Math.min(1,scrollY/Math.max(1,document.body.scrollHeight-innerHeight)),a=p*4,i=Math.min(3,a|0),c=SK[i].map((v,k)=>Math.round(v+(SK[i+1][k]-v)*(a-i))),s=document.body.style;s.setProperty('--sky',`rgb(${c})`);s.setProperty('--sx',5+90*p+'%');s.setProperty('--sy',100-92*Math.sin(Math.PI*p)+'%')}
+addEventListener('scroll',sky,{passive:true});sky();
+const rows=$$('.mq div');rows.forEach(r=>r.innerHTML='<span>Chat. Order. Paid. Delivered.&nbsp;</span>'.repeat(5));
+let vel=0,ly=scrollY,sk=0;
+(function kin(){const d=scrollY-ly;ly=scrollY;vel=calm?0:Math.abs(d);sk+=(Math.max(-14,Math.min(14,d*.3))-sk)*.1;if(!calm)rows.forEach((r,i)=>{const w=r.firstChild.offsetWidth||1,x=(scrollY*.35)%w;r.style.transform=`translateX(${i?x-w:-x}px) skewX(${-sk}deg)`});requestAnimationFrame(kin)})();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.2});$$('h2').forEach(h=>io.observe(h));
+if(!calm)$$('.btn,#order,#rush').forEach(b=>{b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.25}px ${(e.clientY-r.top-r.height/2)*.35}px`};b.onpointerleave=()=>b.style.translate=''});
+let beat=0;setInterval(()=>{if(!ac)return;const s=[0,2,4,2,5,4,3,1][beat++%8];note(s,.04,.5);if(beat%2===0)note((s+2)%6,.025,2);burst=Math.max(burst,beat%4===1?.22:.08)},420);
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),msg=t=>$('#vmsg').textContent=t;
+const keyFor=async(p,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+$('#lock').onclick=async()=>{const p=$('#pass').value,t=$('#secret').value;if(p.length<10||!t)return msg('Enter a note and a passphrase of at least 10 characters.');try{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFor(p,salt),new TextEncoder().encode(t));localStorage.setItem('vault',JSON.stringify([b64(salt),b64(iv),b64(c)]));$('#secret').value=$('#pass').value='';msg('Locked. Stored as scrambled text: '+b64(c).slice(0,44))}catch{msg('This browser couldn’t save the note.')}};
+$('#unlock').onclick=async()=>{let v;try{v=JSON.parse(localStorage.getItem('vault'))}catch{}if(!v)return msg('No saved note on this device.');try{const[salt,iv,c]=v.map(un);$('#secret').value=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await keyFor($('#pass').value,salt),c));msg('Unlocked.')}catch{msg('That passphrase doesn’t open it.')}};
+$('#wipe').onclick=()=>{try{localStorage.removeItem('vault')}catch{}$('#secret').value=$('#pass').value='';msg('Deleted from this device.')};
+{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=()=>world().catch(e=>console.error(e));document.head.append(s)}
+(()=>{
+const cv=$('#globe'),g=cv.getContext('2d'),D=Math.PI/180,small=innerWidth<760;
+const vec=(a,o)=>[Math.cos(a*D)*Math.sin(o*D),Math.sin(a*D),Math.cos(a*D)*Math.cos(o*D)];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const land='-168,66 -140,70 -95,72 -80,73 -60,52 -67,45 -75,35 -81,25 -90,30 -97,26 -97,18 -88,16 -83,9 -105,20 -117,32 -124,40 -125,50 -135,58 -155,58;-55,60 -22,70 -20,82 -60,82 -72,77;-78,8 -60,10 -50,0 -35,-7 -40,-22 -58,-35 -66,-55 -74,-50 -71,-30 -70,-18 -81,-5;-17,15 -10,30 -6,36 10,37 32,31 43,12 51,11 40,-3 40,-15 33,-26 20,-35 12,-18 9,4 -8,4;-9,37 -9,44 -1,46 -5,48 8,54 5,62 25,71 70,73 105,77 140,73 180,68 162,60 142,54 135,43 127,35 122,30 121,23 108,21 109,12 104,9 100,13 104,1 98,8 94,16 88,22 80,15 77,8 73,17 67,25 57,25 60,22 52,16 43,13 35,28 36,36 27,37 23,37 19,42 14,45 16,38 8,44 3,43 -2,36;-5,50 1,51 -2,56 -5,58 -6,54;130,31 141,36 145,44 140,41 132,34;114,-22 130,-12 137,-12 142,-11 153,-28 150,-38 140,-38 131,-32 115,-34;44,-25 50,-15 49,-12 44,-17;95,5 106,-6 120,-9 140,-8 135,-2 118,2 117,7 109,2 100,2'.split(';').map(s=>s.split(' ').map(p=>p.split(',').map(Number)));
+const inside=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+const step=small?3.5:2.5,dots=[];for(let a=-55;a<=81;a+=step)for(let o=-180;o<180;o+=step/Math.cos(a*D))if(land.some(p=>inside(o,a,p)))dots.push(vec(a,o));
+const T='DZ 37 3 DZD 130;AO -9 13 AOA 915;BJ 7 2 XOF 565;BW -25 26 BWP 13.5;BF 12 -2 XOF;BI -3 30 BIF 2950;CV 15 -24 CVE 95;CM 4 12 XAF 565;CF 4 19 XAF;TD 12 15 XAF;KM -12 43 KMF 420;CG -4 15 XAF;CD -4 16 CDF 2400;CI 6 -5 XOF;DJ 12 43 DJF 178;EG 30 31 EGP 48;GQ 2 10 XAF;ER 15 39 ERN 15;SZ -26 31 SZL 17;ET 9 39 ETB 155;GA 0 10 XAF;GM 13 -16 GMD 72;GH 6 0 GHS 11;GN 10 -13 GNF 8700;GW 12 -15 XOF;KE .2 37.9 KES 129;LS -29 28 LSL 17;LR 6 -11 LRD 180;LY 33 13 LYD 5.4;MG -19 47 MGA 4500;MW -14 34 MWK 1735;ML 13 -8 XOF;MR 18 -16 MRU 40;MU -20 57 MUR 46;MA 34 -7 MAD 9.1;MZ -18 35 MZN 64;NA -22 17 NAD 17;NE 14 2 XOF;NG 9 7 NGN 1450;RW -2 30 RWF 1450;ST 0 7 STN 21;SN 15 -17 XOF;SC -5 55 SCR 14;SL 8 -13 SLE 23;SO 2 45 SOS 571;ZA -29 25 ZAR 17;SS 5 32 SSP 4500;SD 16 33 SDG 600;TZ -6 35 TZS 2500;TG 6 1 XOF;TN 37 10 TND 2.9;UG 1.3 32.4 UGX 3600;ZM -15 28 ZMW 22;ZW -18 31 ZWG 26;AF 35 69 AFN 65;AM 40 45 AMD 383;AZ 40 50 AZN 1.7;BH 26 51 BHD .376;BD 24 90 BDT 122;BT 27 90 BTN 90;BN 5 115 BND 1.29;KH 12 105 KHR 4000;CN 40 116 CNY 7.1;CY 35 33 EUR .86;GE 42 45 GEL 2.7;IN 29 77 INR 90;ID -6 107 IDR 16700;IR 36 51 IRR 1300000;IQ 33 44 IQD 1310;IL 32 35 ILS 3.25;JP 36 140 JPY 155;JO 32 36 JOD .709;KZ 51 71 KZT 515;KW 29 48 KWD .31;KG 43 75 KGS 87;LA 18 103 LAK 21700;LB 34 36 LBP 89500;MY 3 102 MYR 4.1;MV 4 74 MVR 15.4;MN 48 107 MNT 3580;MM 20 96 MMK 2100;NP 28 85 NPR 144;KP 39 126 KPW 900;OM 24 58 OMR .385;PK 31 72 PKR 280;PS 31.9 35.2 ILS;PH 15 121 PHP 58;QA 25 52 QAR 3.64;SA 25 47 SAR 3.75;SG 1 104 SGD 1.29;KR 37 127 KRW 1450;LK 7 80 LKR 310;SY 34 36.5 SYP 115;TW 25 121 TWD 31;TJ 39 69 TJS 9.3;TH 14 101 THB 32;TL -9 126 USD 1;TR 39 33 TRY 43;TM 38 58 TMT 3.5;AE 24 54 AED 3.67;UZ 41 69 UZS 12000;VN 21 106 VND 26300;YE 15 44 YER 240;AL 41 20 ALL 83;AD 42.5 1.5 EUR;AT 48 16 EUR;BY 54 28 BYN 2.9;BE 51 4 EUR;BA 44 18 BAM 1.68;BG 43 23 EUR;HR 46 16 EUR;CZ 50 14 CZK 21;DK 56 12 DKK 6.4;EE 59 25 EUR;FI 61 25 EUR;FR 47 2 EUR;DE 51 10 EUR;GR 38 24 EUR;HU 47 19 HUF 330;IS 64 -22 ISK 126;IE 53 -7 EUR;IT 43 12 EUR;XK 42.6 21 EUR;LV 57 24 EUR;LI 47 9.5 CHF .8;LT 55 25 EUR;LU 50 6 EUR;MT 36 14 EUR;MD 47 29 MDL 17;MC 43.7 7.4 EUR;ME 42 19 EUR;NL 52 5 EUR;MK 42 21 MKD 53;NO 60 11 NOK 10.1;PL 52 21 PLN 3.6;PT 39 -9 EUR;RO 44 26 RON 4.4;RU 56 38 RUB 80;SM 44 12.4 EUR;RS 45 20 RSD 101;SK 48 17 EUR;SI 46 14.5 EUR;ES 40 -4 EUR;SE 59 18 SEK 9.3;CH 47 7.5 CHF;UA 50 31 UAH 42;GB 51.5 -.1 GBP .75;VA 41.9 12.5 EUR;AG 17 -62 XCD 2.7;AR -35 -58 ARS 1450;BS 25 -77 BSD 1;BB 13 -60 BBD 2;BZ 17 -89 BZD 2;BO -17 -66 BOB 6.9;BR -16 -48 BRL 5.4;CA 56 -96 CAD 1.38;CL -33 -71 CLP 920;CO 5 -74 COP 3800;CR 10 -84 CRC 500;CU 23 -82 CUP 24;DM 15 -61 XCD;DO 19 -70 DOP 63;EC 0 -78 USD;SV 14 -89 USD;GD 12 -62 XCD;GT 15 -90 GTQ 7.7;GY 6 -58 GYD 209;HT 19 -72 HTG 131;HN 14 -87 HNL 26;JM 18 -77 JMD 160;MX 19 -99 MXN 18;NI 12 -86 NIO 36.8;PA 9 -80 PAB 1;PY -25 -58 PYG 6900;PE -12 -77 PEN 3.37;KN 17 -63 XCD;LC 14 -61 XCD;VC 13 -61 XCD;SR 6 -55 SRD 38;TT 11 -61 TTD 6.8;US 39 -98 USD;UY -35 -56 UYU 39;VE 10 -67 VES 500;AU -35 149 AUD 1.52;FJ -18 178 FJD 2.27;KI 1 173 AUD;MH 7 171 USD;FM 7 158 USD;NR -.5 167 AUD;NZ -41 175 NZD 1.73;PW 7 134 USD;PG -9 147 PGK 4.25;WS -14 -172 WST 2.75;SB -9 160 SBD 8.2;TO -21 -175 TOP 2.4;TV -8 179 AUD;VU -18 168 VUV 120'.split(';').map(s=>s.split(' '));
+const DN=new Intl.DisplayNames(['en'],{type:'region'}),P={},RATE={};for(const[c,a,o,u,r]of T){P[c]=[+a,+o,u,DN.of(c)];if(r)RATE[u]=+r}
+const pts=T.concat('US 47 -122;US 34 -118;US 30 -97;US 41 -74;US 42 -88;US 26 -80;CA 49 -123;CA 51 -114;CA 45 -75;KE -1.3 36.8;KE -4 39.7;KE .1 34.8;CN 31 121;CN 23 113;IN 19 73;IN 13 80;RU 55 83;AU -34 151;AU -38 145;AU -32 116;BR -23 -46;BR -8 -35'.split(';').map(s=>s.split(' '))).map(([c,a,o])=>[c,vec(+a,+o)]);
+const near=(a,o)=>{const v=vec(a,o);return pts.reduce((b,p)=>dot(v,p[1])>dot(v,b[1])?p:b)[0]};
+let cc='US';
+let shop=vec(51.5,-.1),base='GB';
+let who='London',la=51.5,lo=-.13,lon=20,lat=25,goal=null,drag=null,seen=false,picking=false,trip=0,tick=0;
+const rot=v=>{const c=Math.cos(lon*D),s=Math.sin(lon*D),a=Math.cos(lat*D),b=Math.sin(lat*D),x=v[0]*c-v[2]*s,z=v[0]*s+v[2]*c;return[x,v[1]*a-z*b,v[1]*b+z*a]};
+const sun=()=>{const n=new Date(),d=(n-Date.UTC(n.getUTCFullYear(),0,0))/864e5;return vec(-23.44*Math.cos(2*Math.PI*(d+10)/365),-15*(n.getUTCHours()+n.getUTCMinutes()/60-12))};
+const ang=()=>Math.min(3.13,Math.acos(Math.max(-1,Math.min(1,dot(shop,vec(la,lo))))));
+const far=()=>Math.round(ang()*6371).toLocaleString('en');
+const along=t=>{const to=vec(la,lo),m=ang();if(m<.001)return to;const a=Math.sin((1-t)*m),b=Math.sin(t*m),h=(1+Math.sin(Math.PI*t)*m*.12)/Math.sin(m);return shop.map((v,i)=>(v*a+to[i]*b)*h)};
+const look=v=>goal=[Math.max(-40,Math.min(40,Math.asin(v[1]/Math.hypot(...v))/D)),Math.atan2(v[0],v[2])/D];
+const say2=t=>{if($('#status').textContent!==t)$('#status').textContent=t};
+
+Object.keys(P).sort((a,b)=>P[a][3].localeCompare(P[b][3])).forEach(c=>{$('#loc').add(new Option(P[c][3],c));$('#shopc').add(new Option(P[c][3],c))});
+const setShop=c=>{base=c;shop=vec(P[c][0],P[c][1]);$('#shopc').value=c;trip=0;$('#box').style.left=0;try{localStorage.setItem('shop',c)}catch{}};
+Object.keys(RATE).sort().forEach(c=>$('#ccy').add(new Option(c,c)));
+const reprice=()=>{$('#ccy').value=CUR;$('#price').textContent=money(PR[0]);$('#total').textContent=money(count*PR[0])};
+const save=()=>{try{localStorage.setItem('buyer3',JSON.stringify([cc,la,lo,CUR]))}catch{}};
+const setCur=u=>{CUR=u;PR=[52,19].map(n=>+(n*RATE[u]).toPrecision(2));reprice()};
+function buyer(c,a,o){const p=P[c];cc=c;who=CITY=p[3];la=a??p[0];lo=o??p[1];trip=0;$('#box').style.left=0;$('#loc').value=c;setCur(p[2]);look(vec(la,lo));say2(`Buyer: ${who}, ${far()} km from the shop.`);save()}
+const guess=(a,o)=>{buyer(near(a,o),a,o);say2(`Nearest match: ${who}. Change it if that’s wrong.`)};
+let due=0;const start=()=>{due=0;trip=performance.now();go('#atlas');note(1)};
+$('#order').addEventListener('click',start);$('#send').onclick=start;
+$('#loc').onchange=e=>buyer(e.target.value);
+$('#ccy').onchange=e=>{setCur(e.target.value);save()};
+$('#pick').onclick=()=>{picking=true;say2('Tap the buyer’s place on the globe.')};
+$('#geo').onclick=()=>{const fail=()=>say2('Location wasn’t shared. Choose a city or set it on the globe.');if(!navigator.geolocation)return fail();navigator.geolocation.getCurrentPosition(p=>guess(+p.coords.latitude.toFixed(1),+p.coords.longitude.toFixed(1)),fail,{timeout:8000})};
+cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,m:0};goal=null;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(x)+Math.abs(y);lon-=x*.4;lat=Math.max(-60,Math.min(60,lat+y*.3))};
+cv.onpointercancel=()=>drag=null;
+cv.onpointerup=e=>{const tap=drag&&drag.m<8;drag=null;if(!tap||!picking)return;const r=cv.getBoundingClientRect(),R=r.width*.4,X=(e.clientX-r.left-r.width/2)/R,Y=-(e.clientY-r.top-r.height/2)/R,q=1-X*X-Y*Y;if(q<0)return;
+const Z=Math.sqrt(q),a=Math.cos(lat*D),b=Math.sin(lat*D),y=Y*a+Z*b,z=Z*a-Y*b,c=Math.cos(lon*D),s=Math.sin(lon*D),na=Math.asin(Math.max(-1,Math.min(1,y)))/D,no=Math.atan2(X*c+z*s,z*c-X*s)/D;
+picking=false;guess(na,no)};
+const NUM={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10},ALIAS={usa:'US',america:'US',uk:'GB',england:'GB',london:'GB',dubai:'AE',nairobi:'KE',mombasa:'KE',kampala:'UG',lagos:'NG',tokyo:'JP'};
+const norm=t=>' '+t.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';
+const qty=(t,item)=>{const m=t.match(new RegExp('(?:\\b(\\d+|'+Object.keys(NUM).join('|')+')\\s*)?(?:(?:linen|everyday)\\s+)?(?:'+item+')'));return m?Math.min(99,m[1]?NUM[m[1]]??+m[1]:1):0};
+const find=t=>{const n=norm(t);return Object.keys(P).filter(c=>n.includes(norm(P[c][3]))).sort((a,b)=>P[b][3].length-P[a][3].length)[0]||ALIAS[Object.keys(ALIAS).find(k=>n.includes(' '+k+' '))]};
+const make=()=>{const t=$('#sent').value.toLowerCase(),a=qty(t,'co[- ]?ord'),b=qty(t,'tote'),c=find(t),r=$('#receipt');
+if(!a&&!b){r.hidden=true;$('#sorry').textContent='Tell me what you want. This sample shop sells co-ords and totes.';return}
+if(c)buyer(c);$('#sorry').textContent=c?'':'I didn’t find a country I know, so this is for '+who+'.';
+const fee=+((3+ang()*6371*.0015)*RATE[CUR]).toPrecision(2),rows=[[a+' × Linen co-ord',a*PR[0]],[b+' × Everyday Tote',b*PR[1]],['Delivery (sample fee)',fee]].filter(x=>x[1]),sum=rows.reduce((n,x)=>n+x[1],0);
+$('#rlines').replaceChildren(...rows.map(([n,v])=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=n;li.append(s,money(v));return li}));
+$('#rtotal').textContent=money(sum);$('#rto').textContent='To '+who;r.hidden=false;r.classList.remove('print');void r.offsetWidth;r.classList.add('print');note(2);
+$('#ship').onclick=()=>{start();due=sum}};
+$('#make').onclick=make;$('#sent').onkeydown=e=>{if(e.key==='Enter')make()};
+$$('.eg').forEach(x=>x.onclick=()=>{$('#sent').value=x.textContent;make()});
+const FX={USD:1,ARS:1627.531,AUD:1.537976,BHD:.376,BWP:14.46962,BRL:5.653053,BND:1.300843,CAD:1.435148,CLP:1017.294,CNY:6.707439,COP:3474.64,CZK:22.84895,DKK:6.983942,EUR:.934311,HKD:7.834084,HUF:343.273,ISK:127.0696,INR:92.75198,IDR:18407.8,IRR:2034282,ILS:3.333626,JPY:161.6912,KZT:462.6995,KRW:1337.652,KWD:.311916,LYD:6.547481,MYR:4.175534,MUR:47.41601,MXN:19.95638,NPR:148.4727,NZD:1.85732,NOK:9.92918,OMR:.384751,PKR:276.1351,PHP:64.25722,PLN:4.149109,QAR:3.64,RON:4.9974,RUB:82.65966,SAR:3.75,SGD:1.300843,ZAR:17.81597,LKR:333.434,SEK:10.51273,CHF:.86518,TWD:33.10891,THB:34.07013,TTD:6.792513,TRY:51.46766,AED:3.6725,GBP:.781675};
+Object.assign(RATE,FX);
+for(const c of Object.keys(RATE).sort()){$('#cf').add(new Option(c,c));$('#ct').add(new Option(c,c))}
+$('#cf').value='USD';$('#ct').value='EUR';
+const show=()=>{const a=$('#amt').value,x=+$('#fxr').value;$('#out').textContent=a!==''&&+a>=0&&x>0?new Intl.NumberFormat('en',{style:'currency',currency:$('#ct').value}).format(a*x):'Enter an amount and a rate'};
+const pair=()=>{const f=$('#cf').value,t=$('#ct').value,ok=FX[f]&&FX[t];$('#fxr').value=ok?+(FX[t]/FX[f]).toPrecision(6):'';$('#fxn').textContent=ok?'Rates from x-rates.com, 22 Dec 2026, 20:07 UTC. Not live. Banks and transfer services add their own rates and fees.':'No saved rate for this pair. Enter one from your bank.';show()};
+$('#cf').onchange=$('#ct').onchange=pair;$('#amt').oninput=show;$('#fxr').oninput=()=>{$('#fxn').textContent='Using your own rate.';show()};
+$('#swap').onclick=()=>{const f=$('#cf').value;$('#cf').value=$('#ct').value;$('#ct').value=f;pair()};pair();
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);
+let sc='GB';try{sc=localStorage.getItem('shop')||sc}catch{}setShop(P[sc]?sc:'GB');$('#shopc').onchange=e=>{setShop(e.target.value);buyer(cc,la,lo)};
+try{const v=JSON.parse(localStorage.getItem('buyer3'));if(v){buyer(...v.slice(0,3));setCur(v[3]);save()}else buyer('US')}catch{buyer('US')}
+(function draw(){requestAnimationFrame(draw);if(!seen||(small&&++tick%2))return;
+const w=cv.clientWidth,r=Math.min(devicePixelRatio,1.5);if(cv.width!==Math.round(w*r))cv.width=cv.height=Math.round(w*r);
+let t=0;if(trip){t=Math.min(1,(performance.now()-trip)/9000);$('#box').style.left=t*100+'%';if(t<1&&!drag)look(along(t));
+say2(t<.15?`Order packed in ${P[base][3]}.`:t<1?`On the way to ${who}, ${far()} km.`:`Delivered to ${who}. ${money(due||PR[0])} paid (simulated).`)}
+if(goal){const d=(((goal[1]-lon)%360)+540)%360-180;lon+=d*.08;lat+=(goal[0]-lat)*.08;if(Math.abs(d)<.3)goal=null}
+const m=w/2,R=w*.4,S=p=>[m+p[0]*R,m-p[1]*R],sv=sun();
+g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,w);g.fillStyle='#120e1f';g.strokeStyle='#4fd6c066';g.lineWidth=2;g.beginPath();g.arc(m,m,R,0,7);g.fill();g.stroke();
+for(const d of dots){const p=rot(d);if(p[2]<=0)continue;const[x,y]=S(p);g.fillStyle=dot(d,sv)>0?'#f2c785':'#3b8f88';g.fillRect(x-1.2,y-1.2,2.4,2.4)}
+if(trip){g.strokeStyle='#ff6a3d';g.lineWidth=3;g.beginPath();let pen=false;for(let i=0;i<=40;i++){const p=rot(along(t*i/40));if(p[2]>0){g[pen?'lineTo':'moveTo'](...S(p));pen=true}else pen=false}g.stroke()}
+g.font='13px Figtree';for(const[v,n,c]of[[shop,'Shop','#4fd6c0'],[vec(la,lo),'Buyer','#ff6a3d']]){const p=rot(v);if(p[2]<=0)continue;const[x,y]=S(p);g.fillStyle=c;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillStyle='#fff';g.fillText(n,x+8,y+(n==='Shop'?14:-8))}
+if(trip){const p=rot(along(t));if(p[2]>0){g.font='22px sans-serif';const[x,y]=S(p);g.fillText('📦',x-11,y+8)}}
+})();
+})();
+const CONTACT=''; // email address, or WhatsApp number with country code
+const wl=$('#wait');
+if(CONTACT)wl.href=CONTACT.includes('@')?'mailto:'+CONTACT+'?subject=MERIDIAN%20waitlist':'https://wa.me/'+CONTACT.replace(/\D/g,'')+'?text=Add%20me%20to%20the%20MERIDIAN%20waitlist';
+else{wl.href='#join';wl.removeAttribute('target');wl.onclick=e=>{e.preventDefault();$('#wmsg').textContent='The waitlist isn’t open yet.'}}
+</script>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// Connect this page to your Supabase project: replace both values below.
+const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const byId = id => document.getElementById(id);
+const dialog = byId('account');
+let mode = 'login';
+const message = text => { byId('auth-message').textContent = text; };
+function setMode(next) {
+  mode = next;
+  const reset = next === 'reset';
+  const signup = next === 'signup';
+  byId('tab-login').hidden = reset;
+  byId('tab-signup').hidden = reset;
+  byId('tab-login').setAttribute('aria-pressed', String(next === 'login'));
+  byId('tab-signup').setAttribute('aria-pressed', String(signup));
+  byId('name-wrap').hidden = !signup;
+  byId('confirm-wrap').hidden = !signup;
+  byId('password-wrap').hidden = reset;
+  byId('auth-password').required = !reset;
+  byId('auth-confirm').required = signup;
+  byId('forgot-password').hidden = signup || reset;
+  byId('auth-title').textContent = reset ? 'Reset your password.' : signup ? 'Create your account.' : 'Welcome back.';
+  byId('auth-intro').textContent = reset ? 'We’ll email you a secure link to choose a new password.' : signup ? 'Set up your MERIDIAN account.' : 'Sign in to continue to your workspace.';
+  byId('auth-submit').textContent = reset ? 'Send reset link' : signup ? 'Create account' : 'Log in';
+  message(configured ? '' : 'Account service is not connected yet. Add your Supabase project URL and anon key in this file to activate sign-in and password recovery.');
+}
+function openAuth(next='login') { setMode(next); if (!dialog.open) dialog.showModal(); }
+byId('open-login').addEventListener('click', () => openAuth('login'));
+byId('open-signup').addEventListener('click', () => openAuth('signup'));
+byId('auth-close').addEventListener('click', () => dialog.close());
+byId('tab-login').addEventListener('click', () => setMode('login'));
+byId('tab-signup').addEventListener('click', () => setMode('signup'));
+byId('forgot-password').addEventListener('click', () => setMode('reset'));
+
+byId('auth-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (mode === 'new-password') return;
+  if (!configured) { message('Not connected yet. Add the Supabase URL and anon key before using account actions.'); return; }
+  const email = byId('auth-email').value.trim();
+  const password = byId('auth-password').value;
+  const submit = byId('auth-submit');
+  submit.disabled = true;
+  try {
+    let result;
+    if (mode === 'reset') {
+      result = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${location.pathname}?password-reset=1` });
+      if (!result.error) message('If an account exists for that email, a password-reset link has been sent. Check your inbox.');
+    } else if (mode === 'signup') {
+      if (password !== byId('auth-confirm').value) throw new Error('Your passwords do not match.');
+      result = await supabase.auth.signUp({ email, password, options: { data: { full_name: byId('auth-name').value.trim() }, emailRedirectTo: `${location.origin}/app.html?signin=1` } });
+      if (!result.error) message('Account request received. Check your email to confirm your address before signing in.');
+    } else {
+      result = await supabase.auth.signInWithPassword({ email, password });
+      if (!result.error) { message('Signed in. Opening your workspace…'); location.href = '/app.html?signin=1'; }
+    }
+    if (result?.error) throw result.error;
+  } catch (error) { message(error.message || 'Something went wrong. Please try again.'); }
+  finally { submit.disabled = false; }
+});
+
+// Supabase returns users here after clicking the password-reset email.
+const params = new URLSearchParams(location.search);
+if (params.has('password-reset')) {
+  openAuth('reset');
+  setMode('new-password');
+  byId('auth-title').textContent = 'Choose a new password.';
+  byId('auth-intro').textContent = 'Enter and confirm your new password.';
+  byId('password-wrap').hidden = false;
+  byId('auth-password').required = true;
+  byId('auth-password').autocomplete = 'new-password';
+  byId('confirm-wrap').hidden = false;
+  byId('auth-confirm').required = true;
+  byId('forgot-password').hidden = true;
+  byId('auth-submit').textContent = 'Update password';
+  message(configured ? 'Choose a new password for your account.' : 'Connect Supabase to finish password recovery.');
+  byId('auth-form').addEventListener('submit', async event => {
+    if (mode !== 'new-password') return;
+    event.preventDefault();
+    if (!configured) return message('Supabase is not configured.');
+    if (byId('auth-password').value !== byId('auth-confirm').value) return message('Your passwords do not match.');
+    const { error } = await supabase.auth.updateUser({ password: byId('auth-password').value });
+    if (error) message(error.message);
+    else { message('Password updated. You can now log in.'); history.replaceState({}, '', location.pathname); setMode('login'); }
+  }, { once: true });
+}
+
+if (configured) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    byId('open-login').textContent = 'Continue to workspace';
+    byId('open-login').onclick = () => location.href = '/app.html?signin=1';
+    byId('open-signup').textContent = 'Sign out';
+    byId('open-signup').onclick = async () => { await supabase.auth.signOut(); location.reload(); };
+  }
+}
+</script>
+
+</body>
+</html>
