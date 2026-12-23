@@ -236,7 +236,7 @@ button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c
 <section class="hero-section" data-k="0" data-x=".45" data-o=".9">
 <div class="hero-copy">
  <div id="hero-kicker"><span class="signal-dot"></span> AI THAT UNDERSTANDS YOUR BUSINESS</div>
- <h1 aria-label="Your business. One intelligence."></h1>
+ <h1 aria-label="Your business. Understood."></h1>
  <p>Sales, money, customers and daily decisions — brought into one clear view, with an AI partner that helps you understand what matters and what to do next.</p>
  <div class="hero-actions"><a class="btn" href="#about">Discover MERIDIAN <span aria-hidden="true">↗</span></a><a class="btn" href="#counter">See the experience</a></div>
  <div class="hero-footnote"><span class="hero-footline"></span> ONE INTELLIGENCE · YOUR WHOLE BUSINESS</div>
@@ -379,7 +379,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let ac,burst=0,px=-999,py=-999;
 function note(i,vol=.12,mul=1){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='triangle';o.frequency.value=[262,294,330,392,440,523][i%6]*mul;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.9);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.9)}
 $('#snd')?.addEventListener('click',e=>{if(ac){ac.close();ac=null}else ac=new(window.AudioContext||window.webkitAudioContext)();e.target.textContent=ac?'Sound on':'Sound off';note(0)});
-$('h1').innerHTML=['Your business.','One intelligence.'].map((w,j)=>'<span class="ln" aria-hidden="true">'+[...w].map((c,i)=>`<i style="--d:${j*.25+i*.04}s">${c===' '?'&nbsp;':c}</i>`).join('')+'</span>').join('');
+$('h1').innerHTML=['Your business.','Understood.'].map((w,j)=>'<span class="ln" aria-hidden="true">'+[...w].map((c,i)=>`<i style="--d:${j*.25+i*.04}s">${c===' '?'&nbsp;':c}</i>`).join('')+'</span>').join('');
 const revealSite=()=>{if(document.body.classList.contains('go'))return;$('#load')?.classList.add('off');document.body.classList.add('go')};
 if(document.readyState==='complete')setTimeout(revealSite,420);else addEventListener('load',()=>setTimeout(revealSite,420),{once:true});
 setTimeout(revealSite,1800);
