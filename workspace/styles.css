@@ -10,3 +10,56 @@ svg{width:100%;height:180px;fill:var(--hot)}table{width:100%;border-collapse:col
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.row select{width:auto}dialog{margin:auto;width:min(420px,94vw);padding:22px;border:0;background:var(--paper)}
 @media(max-width:760px){aside{transform:translateX(-100%);z-index:1}.nav aside{transform:none}#view{margin-left:0;padding-inline:18px}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* MERIDIAN Intelligence Centre */
+.eyebrow{font-size:10px;letter-spacing:.18em;font-weight:700;color:#a34b2d;margin-bottom:9px}
+.muted{color:#65716a;font-size:13px}
+.intel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.intel-head h1{max-width:680px;font-size:clamp(34px,5vw,54px);letter-spacing:-.035em}
+.intel-head .muted{margin-top:12px;max-width:620px}
+.live-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:11px;white-space:nowrap}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:#39866b;box-shadow:0 0 0 4px #39866b20}
+.intel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 38px}
+.intel-card{background:var(--paper);padding:20px;min-height:132px;display:flex;flex-direction:column;gap:8px}
+.intel-card span{font-size:12px;color:#65716a}
+.intel-card strong{font:400 clamp(23px,3vw,32px) Fraunces,serif;overflow-wrap:anywhere}
+.intel-card small{font-size:11px;color:#7a837d}
+.intel-section{margin-top:24px}
+.intel-section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.intel-section-head h2{font-size:27px}
+.signal-list{border-top:1px solid var(--line)}
+.signal{display:flex;align-items:center;gap:15px;padding:18px 4px;border-bottom:1px solid var(--line)}
+.signal-mark{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:#9b6b34}
+.signal.positive .signal-mark{background:#39866b}
+.signal.info .signal-mark{background:#557a9a}
+.signal-copy{flex:1;min-width:0}
+.signal-copy h3{font-size:14px;font-weight:700;margin-bottom:4px}
+.signal-copy p{font-size:12px;color:#65716a;line-height:1.55}
+.signal button{flex:0 0 auto;font-size:11px;padding:8px 12px}
+.intel-foot{display:flex;justify-content:space-between;gap:24px;align-items:end;background:#e9e5db;padding:20px;margin-top:34px}
+.intel-foot p:not(.eyebrow){font-size:12px;max-width:720px;color:#59645d}
+.intel-foot>span{font-size:10px;color:#65716a;white-space:nowrap}
+@media(max-width:900px){.intel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.intel-grid{grid-template-columns:1fr 1fr}.intel-card{padding:14px;min-height:116px}.signal{align-items:flex-start;flex-wrap:wrap}.signal-copy{flex-basis:calc(100% - 28px)}.signal button{margin-left:24px}.intel-foot{display:block}.intel-foot>span{display:block;margin-top:12px}}
+
+/* MERIDIAN Business JARVIS assistant */
+.jarvis{max-width:1050px;margin:0 auto}
+.jarvis-head{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;flex-wrap:wrap;margin-bottom:24px}
+.jarvis-head h1{font-size:clamp(34px,5vw,54px);max-width:680px;letter-spacing:-.04em}
+.jarvis-head .muted{max-width:650px;margin-top:12px}
+.jarvis-disclosure{font-size:11px;line-height:1.6;color:#59645d;background:#e9e5db;border-left:3px solid #a34b2d;padding:12px 15px;margin-bottom:18px}
+.jarvis-messages{height:min(48vh,500px);min-height:220px;overflow:auto;border:1px solid var(--line);padding:18px;background:#eeeae1;display:flex;flex-direction:column;gap:12px}
+.jarvis-message{max-width:min(82%,700px);padding:13px 15px;background:#fff;border:1px solid var(--line);border-radius:3px}
+.jarvis-message.user{align-self:flex-end;background:#17251f;color:#f3f0e8}
+.jarvis-message.assistant{align-self:flex-start}
+.jarvis-who{display:block;font-size:9px;letter-spacing:.16em;font-weight:700;opacity:.62;margin-bottom:6px}
+.jarvis-message p{font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.jarvis-message.pending p{opacity:.6}
+.jarvis-starters{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.jarvis-starters button{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:11px;padding:8px 11px;font-weight:400}
+.jarvis-starters button:hover{background:#e9e5db}
+.jarvis-compose{display:flex;align-items:flex-end;gap:10px;border:1px solid var(--line);padding:10px;background:#fff}
+.jarvis-compose textarea{resize:vertical;min-height:48px;border:0;outline:0;background:transparent;font-size:13px}
+.jarvis-compose button{min-width:90px}
+.jarvis-note{font-size:10px;color:#65716a;margin-top:10px}
+@media(max-width:560px){.jarvis-message{max-width:95%}.jarvis-compose{align-items:stretch;flex-direction:column}.jarvis-compose button{align-self:flex-end}}

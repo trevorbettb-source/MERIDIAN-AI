@@ -27,3 +27,7 @@ The existing front-end still uses illustrative sample data. It does not yet auth
 - Never commit database passwords, service-role keys, access tokens or messaging credentials.
 - Every query from a signed-in client must include the workspace context; RLS is the security boundary, not a substitute for careful application logic.
 - Before handling live customer data, test cross-workspace isolation with two separate accounts.
+
+
+## Business JARVIS assistant (new)
+See `docs/DEPLOY-BUSINESS-JARVIS.md` for the private conversation migration, Edge Function deployment and server-side AI secret setup. The AI key must never be added to browser code. The assistant is read-only in this phase.
