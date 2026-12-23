@@ -80,3 +80,47 @@ create trigger assistant_threads_set_updated_at
 
 grant select, insert, update on public.assistant_threads to authenticated;
 grant select, insert on public.assistant_messages to authenticated;
+
+
+-- Simple per-user quota: 8 requests per minute and 100 per day.
+-- The event table is private; only the SECURITY DEFINER function can write/read it.
+create table if not exists public.assistant_request_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists assistant_request_events_user_time_idx
+  on public.assistant_request_events(user_id, created_at desc);
+alter table public.assistant_request_events enable row level security;
+
+create or replace function public.consume_assistant_quota()
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  recent_count integer;
+  daily_count integer;
+begin
+  if auth.uid() is null then return false; end if;
+
+  select count(*) into recent_count
+  from public.assistant_request_events
+  where user_id = auth.uid() and created_at > now() - interval '1 minute';
+
+  if recent_count >= 8 then return false; end if;
+
+  select count(*) into daily_count
+  from public.assistant_request_events
+  where user_id = auth.uid() and created_at > now() - interval '1 day';
+
+  if daily_count >= 100 then return false; end if;
+
+  insert into public.assistant_request_events(user_id) values(auth.uid());
+  return true;
+end;
+$$;
+
+revoke all on function public.consume_assistant_quota() from public;
+grant execute on function public.consume_assistant_quota() to authenticated;
