@@ -117,3 +117,8 @@ comment on table public.operator_action_requests is
   'Server-managed approval queue for MERIDIAN Operator. Browser clients have read-only access.';
 comment on table public.operator_action_events is
   'Append-only server-managed audit trail for MERIDIAN Operator actions.';
+
+-- Keep privileged access explicit; these tables are server-managed only.
+grant all on public.operator_action_requests to service_role;
+grant all on public.operator_action_events to service_role;
+grant usage, select on sequence public.operator_action_events_id_seq to service_role;
