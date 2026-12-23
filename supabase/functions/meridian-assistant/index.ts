@@ -34,7 +34,8 @@ Deno.serve(async (req: Request) => {
   });
 
   try {
-    const { data: authData, error: authError } = await db.auth.getUser();
+    const token = authHeader.slice("Bearer ".length);
+    const { data: authData, error: authError } = await db.auth.getUser(token);
     if (authError || !authData.user) return fail("Your session has expired. Sign in again.", 401);
     const user = authData.user;
 
