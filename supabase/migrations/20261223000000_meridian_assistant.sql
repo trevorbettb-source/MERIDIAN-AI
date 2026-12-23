@@ -111,7 +111,7 @@ returns boolean
 language plpgsql
 security invoker
 set search_path = public, pg_temp
-as $
+as $quota$
 declare
   recent_count integer;
   daily_count integer;
