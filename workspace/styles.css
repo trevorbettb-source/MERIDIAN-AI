@@ -436,3 +436,55 @@ dialog{background:#0c202c;color:#edf4f1;border:1px solid #b8eee536;border-radius
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 #view.workspace-view{margin-left:0;max-width:none}
+
+
+/* Fit typography to its actual containers across every workspace module */
+*,*::before,*::after{box-sizing:border-box}
+#root,.app-shell,.workspace-main,.workspace-view,#view{min-width:0;width:100%;max-width:100%}
+.workspace-view *{min-width:0}
+.workspace-view h1{font-size:clamp(2rem,4.4vw,3.8rem);line-height:1.08;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
+.workspace-view h2{font-size:clamp(1.25rem,2.1vw,1.9rem);line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance}
+.workspace-view h3{font-size:clamp(1.05rem,1.5vw,1.35rem);line-height:1.25;overflow-wrap:anywhere}
+.workspace-view p,.workspace-view label,.workspace-view small,.workspace-view span{overflow-wrap:anywhere}
+.workspace-view p{line-height:1.65}
+.workspace-view button,.workspace-view a{max-width:100%;white-space:normal;line-height:1.35;text-align:left}
+.workspace-view button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.workspace-view input,.workspace-view select,.workspace-view textarea{min-width:0;max-width:100%;width:100%;font:inherit;font-size:clamp(.82rem,1vw,.95rem)}
+.workspace-view .module-panel,.workspace-view .intel-card,.workspace-view .metric-card,.workspace-view .chart-panel,.workspace-view .attention-panel{min-width:0;overflow:hidden}
+.workspace-view .module-panel h2,.workspace-view .intel-card strong,.workspace-view .metric-card .n{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+.workspace-view .intel-card strong{display:block;font-size:clamp(1.3rem,2.2vw,2.1rem);line-height:1.15}
+.workspace-view .metric-card .n{display:block;font-size:clamp(1.35rem,2.25vw,2.1rem);line-height:1.15}
+.workspace-view .metric-label,.workspace-view .metric-card small,.workspace-view .intel-card small{display:block;line-height:1.45;overflow-wrap:anywhere}
+.workspace-view .module-head,.workspace-view .intel-head,.workspace-view .jarvis-head{min-width:0}
+.workspace-view .module-head h1,.workspace-view .intel-head h1,.workspace-view .jarvis-head h1{font-size:clamp(2rem,4.1vw,3.5rem);line-height:1.08}
+.workspace-view .module-columns,.workspace-view .intel-grid,.workspace-view .overview-stats,.workspace-view .overview-lower{min-width:0}
+.workspace-view .module-columns>* ,.workspace-view .intel-grid>*{min-width:0;max-width:100%}
+.workspace-view .scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.workspace-view table{width:100%;min-width:540px;border-collapse:collapse}
+.workspace-view th,.workspace-view td{padding:11px 12px;line-height:1.45;overflow-wrap:anywhere;vertical-align:middle}
+.workspace-view th{font-size:clamp(.68rem,.8vw,.78rem);white-space:normal}
+.workspace-view td{font-size:clamp(.76rem,.9vw,.88rem)}
+.workspace-view .attention-row{display:flex;justify-content:flex-start;align-items:center}
+.workspace-view .attention-row>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.workspace-view .overview-copy h1{font-size:clamp(2.5rem,5.2vw,4.65rem);line-height:1.02;max-width:11ch;overflow-wrap:normal}
+.workspace-view .overview-copy>p:not(.eyebrow){font-size:clamp(.88rem,1.1vw,1rem)}
+.workspace-view .eyebrow{font-size:clamp(.58rem,.7vw,.68rem);line-height:1.5;letter-spacing:.16em;overflow-wrap:anywhere}
+.workspace-view .button-main{font-size:clamp(.75rem,.9vw,.85rem);text-align:center}
+.workspace-view .jarvis-message,.workspace-view .jarvis-disclosure{max-width:100%;overflow-wrap:anywhere}
+.workspace-view .jarvis-message p{font-size:clamp(.84rem,1vw,.95rem);line-height:1.65}
+.workspace-view .period-control{flex-wrap:wrap}
+@media(max-width:900px){
+ .workspace-view h1,.workspace-view .module-head h1,.workspace-view .intel-head h1,.workspace-view .jarvis-head h1{font-size:clamp(1.9rem,6vw,3.1rem)}
+ .workspace-view .overview-copy h1{font-size:clamp(2.6rem,9vw,4rem)}
+ .workspace-view .module-columns{grid-template-columns:minmax(0,1fr)!important}
+ .workspace-view .intel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .workspace-view{padding-left:16px;padding-right:16px}
+ .workspace-view .intel-grid,.workspace-view .overview-stats{grid-template-columns:minmax(0,1fr)}
+ .workspace-view .overview-copy h1{font-size:clamp(2.55rem,11vw,3.5rem)}
+ .workspace-view .section-heading,.workspace-view .panel-heading{align-items:flex-start;flex-wrap:wrap}
+ .workspace-view .module-panel{padding:17px}
+ .workspace-view .intel-card{padding:17px}
+ .workspace-view .button-main{white-space:normal}
+}
