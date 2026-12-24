@@ -238,14 +238,14 @@ button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c
 <div id="cur"></div>
 <div id="clock" aria-hidden="true">06:40</div>
 <dialog id="pal" aria-label="Commands"><input id="q" placeholder="Type a command" aria-label="Type a command"><div id="cmds"></div></dialog>
-<nav><b>MERIDIAN</b><span><div class="locale-control"><select id="languagePick" aria-label="Language"></select><select id="navCurrency" aria-label="Currency"></select></div><a class="btn" href="#tracking" style="padding:8px 14px;font-size:13px">Track</a><a class="btn" href="#global" style="padding:8px 14px;font-size:13px">Global</a> <a class="btn" href="#about" style="padding:8px 14px;font-size:13px">About</a> <a class="btn" href="workspace/">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
+<nav><b>MERIDIAN</b><div class="site-nav-links"><a href="#platform">Platform</a><a href="#adviser-story">How it works</a><a href="#plans">Plans</a><a href="#tracking">Global</a><a href="#about">About</a></div><button class="site-menu-toggle" id="siteMenuToggle" type="button" aria-expanded="false" aria-controls="mobileMenuPanel">Menu</button><div id="mobileMenuPanel"><a href="#platform">Platform</a><a href="#adviser-story">How it works</a><a href="#plans">Plans</a><a href="#tracking">Global network</a><a href="#about">About MERIDIAN</a><a href="workspace/">Open workspace ↗</a></div><span><div class="locale-control"><select id="languagePick" aria-label="Language"></select><select id="navCurrency" aria-label="Currency"></select></div><a class="btn" href="workspace/">Open workspace ↗</a> <button id="kbtn">Commands</button> <button id="snd">Sound off</button></span></nav>
 <main>
 <section class="hero-section" data-k="0" data-x=".45" data-o=".9">
 <div class="hero-copy">
  <div id="hero-kicker"><span class="signal-dot"></span> AI THAT UNDERSTANDS YOUR BUSINESS</div>
  <h1 aria-label="Your business. Understood."></h1>
  <p>Sales, money, customers and daily decisions — brought into one clear view, with an AI partner that helps you understand what matters and what to do next.</p>
- <div class="hero-actions"><a class="btn" href="#about">Discover MERIDIAN <span aria-hidden="true">↗</span></a><a class="btn" href="#counter">See the experience</a><a class="btn" href="workspace/">Enter MERIDIAN ↗</a></div>
+ <div class="hero-actions"><a class="btn" href="#platform">Discover MERIDIAN <span aria-hidden="true">↗</span></a><a class="btn" href="#platform">Explore the system</a><a class="btn" href="workspace/">Enter MERIDIAN ↗</a></div>
  <div class="hero-footnote"><span class="hero-footline"></span> ONE INTELLIGENCE · YOUR WHOLE BUSINESS</div>
 </div>
 <div class="hero-visual intelligence-visual" aria-label="Illustration of business systems connected through one intelligence layer">
@@ -260,6 +260,34 @@ button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c
 </div>
 <div class="hero-bottomline"><span>BUILT FOR BUSINESS IN MOTION</span><span>INTELLIGENCE&nbsp; / &nbsp;OPERATIONS&nbsp; / &nbsp;GROWTH</span></div>
 </section>
+
+<section id="platform" data-k="2" data-x=".2" data-o=".9">
+ <div class="flagship-head site-reveal"><div class="eyebrow">THE MERIDIAN SYSTEM / 01</div><h2>From scattered signals to clear decisions.</h2><p>See how one connected view helps a business understand what is happening — and decide what deserves attention next.</p></div>
+ <div class="flagship-layout">
+  <div class="flagship-copy site-reveal"><h3>Not another dashboard. A clearer way to run the business.</h3><p>MERIDIAN brings the moving parts together, then gives you an intelligent place to ask questions, spot patterns and take the next step.</p>
+   <div class="flagship-points"><div class="flagship-point"><i>01</i><span>Understand sales, stock, customers and cash in context.</span></div><div class="flagship-point"><i>02</i><span>Ask the business questions behind the numbers.</span></div><div class="flagship-point"><i>03</i><span>Move from advice to approved work when you are ready.</span></div></div>
+  </div>
+  <div class="scenario-panel site-reveal" aria-label="Interactive illustrative business scenario">
+   <div class="scenario-top"><span class="scenario-label">BUSINESS SIGNALS / INTERACTIVE PREVIEW</span><span class="scenario-demo">ILLUSTRATIVE DATA</span></div>
+   <div class="scenario-tabs" role="group" aria-label="Choose a business scenario">
+    <button type="button" data-scenario="sales" aria-pressed="true">Sales momentum</button><button type="button" data-scenario="stock" aria-pressed="false">Stock pressure</button><button type="button" data-scenario="cash" aria-pressed="false">Cash visibility</button>
+   </div>
+   <div class="scenario-main"><div><h3 id="scenarioMetric">KES 186,400</h3><p id="scenarioMetricLabel">Illustrative paid revenue · last 30 days</p></div><div class="scenario-change" id="scenarioChange">↗ 18.4%<br><span>vs prior period</span></div></div>
+   <div class="scenario-bars" id="scenarioBars" aria-hidden="true"><span style="--bar:32%"></span><span style="--bar:48%"></span><span style="--bar:41%"></span><span style="--bar:64%"></span><span style="--bar:57%"></span><span style="--bar:78%"></span><span style="--bar:92%"></span><span style="--bar:86%"></span><span style="--bar:100%"></span></div>
+   <div class="scenario-insight"><i>✦</i><div><strong id="scenarioTitle">Momentum is building.</strong><p id="scenarioAdvice">Compare your strongest products and busiest days before increasing stock or marketing spend.</p></div></div>
+   <div class="scenario-foot"><span>EXAMPLE BUSINESS · NOT LIVE ACCOUNT DATA</span><span id="scenarioIndex">01 / 03</span></div>
+  </div>
+ </div>
+</section>
+<section id="plans" data-k="3" data-x="-.2" data-o=".8">
+ <div class="plans-head site-reveal"><div class="eyebrow">A SIMPLE WAY TO BEGIN</div><h2>Start with clarity. Scale into action.</h2><p>Every business should be able to understand its numbers. When you are ready, give your AI more responsibility — with your permission.</p></div>
+ <div class="plan-grid">
+  <article class="plan-card site-reveal"><div class="plan-kicker">FREE / UNDERSTAND</div><h3>Ask. Learn. Decide.</h3><p>A practical AI partner for the questions that come with running a business.</p><div class="plan-rule"></div><ul class="plan-list"><li>Chat with AI about your business</li><li>Get explanations and recommendations</li><li>Explore business signals and records</li><li>Stay in control of every decision</li></ul><a class="btn" href="workspace/">Explore the workspace ↗</a></article>
+  <article class="plan-card featured site-reveal"><div class="plan-kicker">PAID / GET WORK DONE</div><h3>Delegate with control.</h3><p>Move beyond advice and let MERIDIAN carry out work you approve.</p><div class="plan-rule"></div><ul class="plan-list"><li>AI can prepare and perform approved tasks</li><li>Permission and approval controls</li><li>Designed for repeatable business workflows</li><li>Clear visibility into actions taken</li></ul><a class="btn" href="workspace/">Explore the workspace ↗</a></article>
+ </div>
+ <p class="plan-note">Plan availability, usage limits and pricing will be shown clearly as the product launches. Paid actions require explicit permissions and approvals; this marketing page does not execute business actions.</p>
+</section>
+
 <section id="adviser-story" data-k="1" data-x=".45" data-o=".9">
 <div class="story-kicker">01 / THE ADVISER</div>
 <h2>Ask the question behind the numbers.</h2>
@@ -698,9 +726,47 @@ function createHeroGlobe(){
  (function animate(){requestAnimationFrame(animate);if(!drag&&!calm)earth.rotation.y+=.00065;renderer.render(scene,camera)})();
 }
 
+
+/* Flagship landing-page interactions: scenarios, navigation, scroll progress and reveal. */
+(()=>{
+ const scenarios={
+  sales:{metric:"KES 186,400",label:"Illustrative paid revenue · last 30 days",change:"↗ 18.4%",title:"Momentum is building.",advice:"Compare your strongest products and busiest days before increasing stock or marketing spend.",bars:[32,48,41,64,57,78,92,86,100]},
+  stock:{metric:"5 products",label:"Illustrative items below reorder level",change:"! 3 fast movers",title:"A few products need attention.",advice:"Prioritise the items selling fastest, check supplier lead times and decide what to replenish first.",bars:[88,70,54,39,28,22,16,12,8]},
+  cash:{metric:"KES 74,200",label:"Illustrative payments awaiting follow-up",change:"7 open orders",title:"Revenue and cash are not the same.",advice:"Review overdue orders, confirm payment status and follow up with customers before making spending decisions.",bars:[24,31,38,34,47,56,62,76,89]}
+ };
+ const buttons=[...document.querySelectorAll('[data-scenario]')];
+ const metric=document.getElementById('scenarioMetric');
+ if(metric){
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+   const key=button.dataset.scenario,data=scenarios[key];if(!data)return;
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+   metric.textContent=data.metric;
+   document.getElementById('scenarioMetricLabel').textContent=data.label;
+   document.getElementById('scenarioChange').innerHTML=data.change+'<br><span>illustrative signal</span>';
+   document.getElementById('scenarioTitle').textContent=data.title;
+   document.getElementById('scenarioAdvice').textContent=data.advice;
+   document.getElementById('scenarioIndex').textContent=({sales:'01',stock:'02',cash:'03'})[key]+' / 03';
+   const bars=document.getElementById('scenarioBars');bars.innerHTML=data.bars.map((v,i)=>'<span style="--bar:'+v+'%"></span>').join('');
+  }));
+ }
+ const menu=document.getElementById('siteMenuToggle'),panel=document.getElementById('mobileMenuPanel');
+ if(menu&&panel){
+  menu.addEventListener('click',()=>{const open=panel.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'Close':'Menu'});
+  panel.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{panel.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='Menu'}));
+  document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!menu.contains(e.target)){panel.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='Menu'}});
+ }
+ const progress=document.getElementById('siteProgress'),top=document.getElementById('siteTop');
+ const update=()=>{const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;if(progress)progress.style.width=(p*100)+'%';if(top)top.classList.toggle('visible',scrollY>600)};
+ addEventListener('scroll',update,{passive:true});update();
+ top?.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+ const reveal=[...document.querySelectorAll('#platform .site-reveal,#plans .site-reveal')];
+ if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12});reveal.forEach(el=>observer.observe(el))}else reveal.forEach(el=>el.classList.add('is-visible'));
+})();
+
 createRouteGlobe();
 
 world().catch(e=>console.error(e));
 </script>
+<div class="site-progress" id="siteProgress" aria-hidden="true"></div><button id="siteTop" type="button" aria-label="Back to top">↑</button>
 </body>
 </html>
