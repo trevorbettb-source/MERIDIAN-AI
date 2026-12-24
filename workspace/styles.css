@@ -153,7 +153,6 @@ b.n{font-size:clamp(26px,3vw,38px);margin-top:12px;color:#142522;letter-spacing:
 
 
 /* MERIDIAN — homepage-to-workspace visual system */
-@import url('https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap');
 :root{
   --ink:#07111b;--paper:#0a1722;--line:#b8eee526;--hot:#b8eee5;
   --deep:#0c202c;--muted:#91a9aa;--glow:#c9d8d3;
