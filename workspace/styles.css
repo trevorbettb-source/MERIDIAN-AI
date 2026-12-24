@@ -89,3 +89,64 @@ svg{width:100%;height:180px;fill:var(--hot)}table{width:100%;border-collapse:col
 .workflow-option span{display:grid;gap:4px}.workflow-option small{font-size:11px;color:#65716a;font-weight:400}
 .role-pill{font-size:10px;text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--line);padding:6px 9px;border-radius:99px}
 @media(max-width:760px){.module-columns{grid-template-columns:1fr}.module-panel{padding:17px}.module-filter{width:100%;justify-content:space-between}.draft-row{align-items:flex-start}}
+
+
+/* MERIDIAN Command Centre — visual system upgrade */
+:root{--ink:#101b1a;--paper:#f2f0e9;--line:#d7d8cf;--hot:#c66a43;--deep:#142522;--muted:#78827b;--glow:#d9a77d}
+body{background:#e9e8e1;color:var(--ink);letter-spacing:-.01em}
+button{border-radius:7px;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 7px 18px #101b1a18}
+input,select,textarea{border-radius:7px}
+aside{width:248px;padding:24px 16px;background:radial-gradient(ellipse at 15% 0%,#2a4039 0,#142522 52%,#101b1a 100%);color:#f4f1e8;border-right:1px solid #ffffff12}
+aside:before{content:"MERIDIAN";display:block;padding:0 14px 22px;font:400 25px Fraunces,serif;letter-spacing:.06em;color:#f5eee3}
+aside:after{content:"BUSINESS INTELLIGENCE · AFRICA";display:block;padding:20px 14px 0;font-size:8px;letter-spacing:.18em;color:#aebbb2}
+aside button{padding:11px 14px;margin:3px 0;border-radius:7px;color:#c5d0c8;font-size:12px;letter-spacing:.01em}
+aside button[aria-current]{background:linear-gradient(100deg,#ffffff1b,#ffffff08);box-shadow:inset 3px 0 var(--glow);color:#fff}
+.top{background:#142522;border:1px solid #ffffff25;border-radius:8px;box-shadow:0 8px 24px #101b1a22}
+#view{max-width:1600px;margin-left:248px;padding:76px clamp(22px,4vw,64px) 64px;animation:commandIn .42s cubic-bezier(.2,.7,.2,1)}
+#view>h1{font-size:clamp(36px,4vw,58px);letter-spacing:-.045em;max-width:900px}
+#view>h1+p{color:#65716a;margin-top:9px}
+.stats{gap:1px;border:1px solid #d7d8cf;background:#d7d8cf;border-radius:12px;overflow:hidden;margin:30px 0;background-color:#d7d8cf}
+.stats div{background:#f8f7f2;padding:20px;min-height:118px;font-size:11px;color:#69736d;letter-spacing:.04em;text-transform:uppercase}
+b.n{font-size:clamp(26px,3vw,38px);margin-top:12px;color:#142522;letter-spacing:-.04em}
+#view>h2{font:400 28px Fraunces,serif;margin:30px 0 14px}
+#view>svg{height:220px;padding:18px;background:linear-gradient(135deg,#172b26,#203a32);border-radius:12px;margin:8px 0 28px;fill:#e1a57c}
+#view>svg rect{rx:2;opacity:.92}
+.row{gap:12px}
+.row button{font-size:11px}
+.module-panel,.intel-card,.jarvis-messages{border-radius:12px}
+.module-panel{border-color:#deded5;box-shadow:0 8px 28px #18272008}
+.module-panel h2,.intel-section-head h2{font-size:28px}
+.intel-head{align-items:center}
+.intel-head h1,.jarvis-head h1,.module-head h1{font-size:clamp(38px,5vw,62px);line-height:1.04}
+.eyebrow{color:#a95d3c;letter-spacing:.22em}
+.live-pill{background:#fff;border-color:#d7d8cf;border-radius:99px;padding:9px 14px}
+.intel-grid{gap:10px;background:transparent;border:0}
+.intel-card{background:linear-gradient(145deg,#fffefa,#f7f5ee);border:1px solid #deded5;border-radius:12px;padding:22px;min-height:148px;box-shadow:0 8px 25px #17251f08;transition:transform .2s ease,box-shadow .2s ease}
+.intel-card:hover{transform:translateY(-3px);box-shadow:0 15px 30px #17251f12}
+.intel-card strong{font-size:clamp(27px,3vw,38px);color:#172a25}
+.signal-list{border-top:1px solid #d5d8cf}
+.signal{padding:20px 14px;border:1px solid #d9dbd3;border-width:0 0 1px;border-radius:0;transition:background .18s ease}
+.signal:hover{background:#ffffff80}
+.signal-mark{width:10px;height:10px;box-shadow:0 0 0 5px #c66a4315}
+.signal.positive .signal-mark{box-shadow:0 0 0 5px #39866b18}
+.signal button{border-radius:7px}
+.intel-foot,.jarvis-disclosure{border-radius:10px;background:#e2e2d9;border-left:3px solid var(--hot)}
+.jarvis{max-width:1120px}
+.jarvis-head{padding:30px 0 26px;border-bottom:1px solid #d3d6cd}
+.jarvis-head h1{max-width:760px}
+.jarvis-disclosure{margin:18px 0;background:#e5e5dc}
+.jarvis-messages{height:min(52vh,560px);background:linear-gradient(145deg,#e5e7df,#f0efe8);border:1px solid #d5d8cf;padding:22px}
+.jarvis-message{border-radius:12px;padding:15px 17px;box-shadow:0 5px 18px #16231d0a}
+.jarvis-message.user{background:#18312b;border-color:#18312b}
+.jarvis-compose{border-radius:10px;border-color:#d5d8cf;box-shadow:0 8px 26px #16231d0b}
+.jarvis-compose button{background:#bd6846;border-radius:8px}
+.jarvis-starters button{border-radius:99px;background:#f8f7f2}
+.gate{background:radial-gradient(ellipse at 50% 15%,#29453b,#142522 72%);color:#f4f1e8}
+.gate p{color:#c4cec5}
+.gate input,.gate select{background:#f8f7f2}
+.gate button{background:#c16a45}
+@keyframes commandIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){aside{width:min(300px,86vw)}#view{padding:72px 18px 40px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.intel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats div{padding:13px;min-height:100px}.intel-card{padding:15px;min-height:125px}}
+@media(prefers-reduced-motion:reduce){.intel-card,.signal,button{transition:none}}
