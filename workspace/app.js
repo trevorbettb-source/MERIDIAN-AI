@@ -201,3 +201,46 @@ async function team(v,at){
 async function boot(){if(!db)return gate('<h1>Connect your database.</h1><p>Add your Supabase URL and anon key to config.js.</p>');
 try{user=ok(await db.auth.getSession()).session?.user;if(!user)return auth();biz=await myBusiness(user.id);biz?shell():welcome()}catch(x){gate(`<h1>Something went wrong.</h1><p>${esc(x.message)}</p>`)}}
 boot();
+
+
+// MERIDIAN Command Layer — universal navigation and quick-create launcher.
+(()=>{
+  const install=()=>{
+    const shell=document.querySelector('.app-shell'),bar=document.querySelector('.workspace-topbar');
+    if(!shell||!bar||document.querySelector('.meridian-command-layer'))return;
+    const trigger=document.createElement('button');
+    trigger.type='button';trigger.className='command-trigger';trigger.innerHTML='<span class="command-trigger-icon">⌕</span><span>Search anything or jump to…</span><kbd>⌘ K</kbd>';
+    trigger.setAttribute('aria-label','Open MERIDIAN command launcher');
+    bar.insertBefore(trigger,bar.querySelector('.topbar-right'));
+    const layer=document.createElement('div');layer.className='meridian-command-layer';layer.hidden=true;
+    layer.innerHTML='<section class="command-dialog" role="dialog" aria-modal="true" aria-label="MERIDIAN command launcher"><div class="command-search"><span>⌕</span><input id="meridianCommandSearch" type="search" autocomplete="off" placeholder="Search pages, records and actions…"><kbd>ESC</kbd></div><div class="command-meta"><span>QUICK ACTIONS</span><span>Navigate your business</span></div><div class="command-results" id="meridianCommandResults"></div><footer><span><kbd>↵</kbd> Open</span><span><kbd>ESC</kbd> Close</span><span>MERIDIAN COMMAND</span></footer></section>';
+    document.body.append(layer);
+    const input=layer.querySelector('input'),results=layer.querySelector('#meridianCommandResults');
+    const actions=[
+      ...PAGES.map((name,i)=>({label:name,detail:i<3?'Workspace destination':'Business workspace',kind:'page',page:name,icon:['◈','⌁','✳','◎','↗','▤','▦','◷','✧','⟳','♧','▥','⚙'][i]})),
+      {label:'Add a customer',detail:'Create a customer record',kind:'create',page:'Customers',icon:'＋'},
+      {label:'Create an order',detail:'Start a new customer order',kind:'create',page:'Orders',icon:'＋'},
+      {label:'Add inventory',detail:'Create a product record',kind:'create',page:'Inventory',icon:'＋'},
+      {label:'Record an expense',detail:'Add a business expense',kind:'create',page:'Finance',icon:'＋'}
+    ];
+    const draw=q=>{
+      const term=q.trim().toLowerCase(),found=actions.filter(x=>(x.label+' '+x.detail).toLowerCase().includes(term));
+      results.innerHTML=found.length?found.map((x,i)=>'<button class="command-result" type="button" data-command-index="'+actions.indexOf(x)+'"><span class="command-result-icon">'+x.icon+'</span><span class="command-result-copy"><strong>'+x.label+'</strong><small>'+x.detail+'</small></span><kbd>'+(x.kind==='create'?'CREATE':'OPEN')+'</kbd></button>').join(''):'<div class="command-empty">No matching destination or action. Try another search.</div>';
+      results.querySelectorAll('[data-command-index]').forEach(b=>b.onclick=()=>run(actions[+b.dataset.commandIndex]));
+    };
+    const open=()=>{layer.hidden=false;document.body.classList.add('command-open');input.value='';draw('');setTimeout(()=>input.focus(),30)};
+    const close=()=>{layer.hidden=true;document.body.classList.remove('command-open');trigger.focus()};
+    const run=x=>{close();page=x.page;document.body.classList.remove('nav');render();if(x.kind==='create')setTimeout(()=>document.querySelector('#add')?.click(),180)};
+    trigger.onclick=open;input.oninput=()=>draw(input.value);
+    layer.addEventListener('click',e=>{if(e.target===layer)close()});
+    document.addEventListener('keydown',e=>{
+      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open()}
+      else if(e.key==='Escape'&&!layer.hidden){e.preventDefault();close()}
+      else if(e.key==='Enter'&&!layer.hidden){const first=results.querySelector('[data-command-index]');if(first){e.preventDefault();first.click()}}
+    });
+    shell.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{if(!layer.hidden)close()}));
+  };
+  const observer=new MutationObserver(install);
+  observer.observe(document.getElementById('root')||document.body,{childList:true,subtree:true});
+  install();
+})();
