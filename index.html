@@ -230,6 +230,142 @@ button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #53d8c
 @media(max-width:600px){.hero-section h1{font-size:clamp(38px,10.5vw,62px)}.intelligence-visual{width:100%;min-height:0}.intelligence-node{padding:8px 10px;font-size:7px}.node-sales{top:10%;left:4%}.node-cash{top:20%;right:0}.node-stock{bottom:22%;right:-1%}.node-customers{bottom:9%;left:2%}.node-operations{top:47%;left:-3%}.core-caption{font-size:6px}.intelligence-coordinate{font-size:8px;bottom:0}}
 @media(prefers-reduced-motion:reduce){.loader-symbol:after,.intelligence-orbit{animation:none!important}.loader-lockup{animation:none!important}}
 
+
+/* MERIDIAN professional design system — final cascade */
+:root{
+ --ink:#091722;--text:#edf2ef;--sand:#d8c8a4;--teal:#83cfc1;--ember:#c99569;
+ --surface:#102532;--surface-2:#132d39;--muted:#a8b8b8;--line:rgba(198,222,216,.14);
+ --content:1160px;
+}
+html{scroll-padding-top:100px}
+body{font-family:Inter,"Figtree",Arial,sans-serif;font-size:16px;line-height:1.65;letter-spacing:-.012em;background:#081722;color:#edf2ef}
+body::before{background:radial-gradient(70% 55% at 82% 12%,#1b465022,transparent 72%),radial-gradient(60% 65% at 0% 90%,#244c4520,transparent 70%)}
+#gl{opacity:.18}
+nav{height:78px;padding:0 max(5vw,calc((100vw - var(--content))/2));gap:26px;background:rgba(7,19,29,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+nav b{font:600 17px/1 Inter,"Figtree",sans-serif;letter-spacing:.24em;color:#f4f3eb}
+.site-nav-links{display:flex;align-items:center;gap:26px;margin-left:auto}
+.site-nav-links a,#mobileMenuPanel a{color:#b7c6c3;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.025em;transition:color .2s}
+.site-nav-links a:hover,#mobileMenuPanel a:hover{color:var(--teal)}
+nav>span{gap:9px}
+.locale-control select{background:#0c202b;border:1px solid var(--line);color:#cbd8d4;border-radius:8px;padding:8px 10px}
+nav .btn,nav button{border-radius:8px;padding:10px 14px;font-size:11px;letter-spacing:.025em}
+nav .btn{background:#d8c8a4;color:#10212a;border:1px solid #d8c8a4}
+nav button{background:#102532;color:#d5e1dc;border:1px solid var(--line)}
+#snd{display:none}
+section{min-height:auto;padding:112px max(7vw,calc((100vw - var(--content))/2));gap:26px}
+section:not(.hero-section){border-top:1px solid rgba(198,222,216,.07)}
+section:not(.hero-section)>h2,.flagship-head h2,.plans-head h2{font:400 clamp(42px,5.2vw,70px)/1.06 "DM Serif Display",Georgia,serif;letter-spacing:-.035em;max-width:13ch;text-shadow:none;color:#f0eee5;opacity:1;filter:none;translate:none}
+section:not(.hero-section)>p,.flagship-head>p,.plans-head>p{font-size:16px;line-height:1.8;color:#aabbb9;max-width:62ch;text-shadow:none}
+.hero-section{min-height:100svh;padding:142px max(7vw,calc((100vw - var(--content))/2)) 92px;grid-template-columns:minmax(0,1.05fr) minmax(330px,.95fr);gap:5vw;background:linear-gradient(115deg,rgba(8,23,34,.98),rgba(10,31,43,.82) 62%,rgba(8,23,34,.92))}
+.hero-section h1{font:400 clamp(64px,8.2vw,112px)/.98 "DM Serif Display",Georgia,serif;letter-spacing:-.055em;max-width:8ch;text-shadow:none;color:#f3f0e7}
+#hero-kicker{font-size:10px;letter-spacing:.2em;color:#a8cfc4}
+.hero-section>div>p{font-size:17px;line-height:1.8;color:#b5c5c1;max-width:49ch}
+.hero-actions{gap:10px}
+.hero-actions .btn{border-radius:8px;padding:14px 18px;font-size:12px;font-weight:700}
+.hero-actions .btn:first-child{background:#d8c8a4;color:#10212a;border:1px solid #d8c8a4}
+.hero-actions .btn:nth-child(2),.hero-actions .btn:nth-child(3){background:rgba(17,43,56,.7);color:#e3ebe5;border:1px solid var(--line)}
+.hero-footnote{margin-top:40px;color:#819b9b;font-size:9px}
+.hero-bottomline{left:max(7vw,calc((100vw - var(--content))/2));right:max(7vw,calc((100vw - var(--content))/2));color:#80989a;border-color:var(--line)}
+.intelligence-core{background:radial-gradient(circle at 38% 30%,#28505a,#102c38 68%);box-shadow:inset -20px -24px 55px #020a10,0 0 65px #55c8b51b}
+.intelligence-core:before{border-color:#b8d8cb38}.intelligence-core:after{border-color:#d5c39a20}
+.core-monogram{color:#e1d2b1}
+.intelligence-orbit{border-color:#9ad8cc1e}
+.intelligence-node{background:#102936;border:1px solid #8dbdb044;border-radius:9px;padding:9px 13px;box-shadow:0 12px 35px #0003;color:#cbd9d4;font-size:9px;letter-spacing:.12em}
+.intelligence-node i{background:#83cfc1;box-shadow:0 0 10px #83cfc1}
+.eyebrow,.story-kicker,.plan-kicker{font-size:10px;letter-spacing:.2em;color:#bda982}
+.flagship-head,.plans-head{max-width:760px}
+.flagship-layout{width:min(100%,var(--content));display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+.flagship-copy h3{font:400 clamp(28px,3vw,38px)/1.18 "DM Serif Display",Georgia,serif;color:#e9e8df;max-width:17ch}
+.flagship-copy>p{color:#aabbb9;max-width:45ch;margin-top:16px}
+.flagship-point{border-top:1px solid var(--line);padding:15px 0;display:flex;gap:16px;color:#c3d0cb;font-size:13px}
+.flagship-point i{color:#c5b28b;font-style:normal;font-size:10px;letter-spacing:.1em}
+.scenario-panel,.plan-card,.glass{background:linear-gradient(145deg,rgba(18,43,56,.96),rgba(11,29,41,.96));border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 55px rgba(0,0,0,.16);backdrop-filter:blur(12px)}
+.scenario-panel{padding:clamp(20px,3vw,34px)}
+.scenario-tabs{gap:7px}
+.scenario-tabs button{background:#0b202b;color:#aebfbb;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-size:11px}
+.scenario-tabs button[aria-pressed=true]{background:#d8c8a4;color:#10212a;border-color:#d8c8a4;box-shadow:none}
+.scenario-main h3{font:400 clamp(34px,4vw,48px)/1.1 "DM Serif Display",Georgia,serif;color:#f0eee5}
+.scenario-change{color:#8bd0c1}
+.scenario-bars{height:116px;align-items:end;border-bottom:1px solid var(--line)}
+.scenario-bars span{background:linear-gradient(180deg,#8acfc0,#427e7c);border-radius:3px 3px 0 0}
+.scenario-insight{border:1px solid var(--line);background:#0c202b;border-radius:9px;padding:16px}
+.scenario-insight i{color:#d7c59e}
+.plan-grid{width:min(100%,920px);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan-card{padding:clamp(24px,3vw,36px)}
+.plan-card h3{font:400 clamp(28px,3vw,36px)/1.16 "DM Serif Display",Georgia,serif;color:#f0eee5}
+.plan-card>p,.plan-list{color:#aebfbb;font-size:14px}
+.plan-rule{background:var(--line)}
+.plan-list li{padding:9px 0;border-bottom:1px solid rgba(198,222,216,.08)}
+.plan-list li:before{color:#8bd0c1}
+.plan-card .btn{display:inline-flex;margin-top:20px;border-radius:8px;background:#d8c8a4;color:#10212a;padding:12px 16px;font-size:11px}
+.plan-card.featured{border-color:#c6b48b66;background:linear-gradient(145deg,#183541,#102632)}
+.plan-note{font-size:12px;color:#819a98;max-width:850px}
+#adviser-story,#operator-story,#connected-story{min-height:68vh;justify-content:center}
+.story-proof{background:linear-gradient(90deg,#cdbb9110,transparent);border-left-color:#cdbb9180}
+.story-proof b{font-size:14px}
+.mq{font-size:clamp(54px,8vw,110px);color:#c7d8d0;opacity:.45}
+.rooms{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.room{min-height:170px;padding:24px;background:linear-gradient(145deg,#122d39,#0d202c);border:1px solid var(--line);border-radius:12px}
+.room h3{font:400 26px/1.15 "DM Serif Display",Georgia,serif;color:#e9eee8}
+.room p{font-size:13px;color:#a6b8b5}
+.console{width:min(100%,960px)}
+.glass{padding:24px}
+#tracking,#global,#checkout,#journey,#privacy,#faq{scroll-margin-top:90px}
+.globe-card{border:1px solid var(--line);border-radius:14px;background:radial-gradient(ellipse at 50% 48%,#173b47 0%,#0d202c 58%,#091722 100%)}
+.tracking-info .glass{background:linear-gradient(145deg,#122d39,#0d202c)}
+.field input,.field select,.field textarea,.waitlist input,#ask input,#shop{border:1px solid var(--line);border-radius:8px;background:#091b26;color:#edf2ef}
+.field label,.muted,.legal-note{color:#9fb1ae}
+button,.btn{border-radius:8px;box-shadow:none}
+button:hover,.btn:hover{background:#e5d7b7;color:#10212a;box-shadow:0 8px 24px #0002;transform:translateY(-1px)}
+details{border-color:var(--line)}
+summary{font:400 22px/1.3 "DM Serif Display",Georgia,serif;color:#e6ece6}
+details p{color:#aabbb9;font-size:14px}
+#end{min-height:62vh;background:linear-gradient(135deg,#102b37,#081722);border-top:1px solid var(--line)}
+#end>p{font:400 clamp(38px,5vw,64px)/1.1 "DM Serif Display",Georgia,serif;color:#f1eee5}
+#end .btn{margin-top:8px}
+.site-progress{height:2px;background:#d8c8a4;box-shadow:0 0 12px #d8c8a455}
+#siteTop{border-radius:8px;background:#d8c8a4;color:#10212a}
+@media(max-width:1050px){
+ nav{padding:0 4vw}.site-nav-links{gap:15px}
+ nav>span .locale-control{display:none}
+ .hero-section{padding-left:6vw;padding-right:6vw}
+ section{padding-left:6vw;padding-right:6vw}
+ .flagship-layout{gap:30px}
+}
+@media(max-width:760px){
+ nav{height:68px;padding:0 5vw}
+ .site-nav-links{display:none}
+ nav>span{gap:6px}
+ nav>span .btn{padding:9px 10px;font-size:10px}
+ #kbtn{display:none}
+ .hero-section{grid-template-columns:1fr;padding:110px 6vw 76px;gap:10px}
+ .hero-section h1{font-size:clamp(58px,13vw,88px)}
+ .hero-visual{width:min(100%,480px);height:auto;min-height:0;aspect-ratio:1;margin:10px auto 0}
+ .hero-bottomline{left:6vw;right:6vw;font-size:7px}
+ section{padding:82px 6vw;gap:20px}
+ .flagship-layout,.plan-grid{grid-template-columns:1fr}
+ .flagship-layout{gap:28px}
+ .rooms{grid-template-columns:1fr 1fr}
+ #adviser-story,#operator-story,#connected-story{min-height:58vh}
+ .console{grid-template-columns:1fr}
+ .tracking-shell{grid-template-columns:1fr}
+ .globe-card{min-height:320px}
+ .scenario-main{gap:10px}
+}
+@media(max-width:460px){
+ nav b{font-size:14px}
+ nav>span>a.btn{font-size:9px;padding:8px}
+ .hero-section h1{font-size:clamp(52px,14vw,70px)}
+ .hero-actions .btn{width:100%;justify-content:center;text-align:center}
+ .rooms{grid-template-columns:1fr}
+ .scenario-tabs{display:grid;grid-template-columns:1fr}
+ .scenario-tabs button{width:100%}
+ .track-meta{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
